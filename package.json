@@ -11,8 +11,8 @@
     "url": "git+https://github.com/oblien/onvo.git"
   },
   "bin": {
-    "onvo": "./server/cli.mjs",
-    "onvo-rooms": "./server/cli.mjs"
+    "onvo": "server/cli.mjs",
+    "onvo-rooms": "server/cli.mjs"
   },
   "type": "module",
   "sideEffects": false,
