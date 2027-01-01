@@ -1,6 +1,6 @@
 ---
 name: onvo-multiplayer
-description: Add or debug real-time ONVO multiplayer for games using a site's own players, including rooms, shared state, text chat, optional LiveKit voice, and deployment on Oblien or a self-hosted server. Use when integrating the onvo-multiplayer npm SDK or testing a game's multiplayer flow.
+description: Integrate the onvo-multiplayer npm SDK for games hosted on ONVO or for a site's own players. Covers the ONVO API, interactive links, multiplayer rooms, shared state, chat, LiveKit voice, Oblien and self-hosting.
 ---
 
 # ONVO multiplayer
@@ -8,6 +8,9 @@ description: Add or debug real-time ONVO multiplayer for games using a site's ow
 ## Choose the integration
 
 - For the site's own players, use `onvo-multiplayer` in the game and `onvo-multiplayer/server` on its backend. Keep the existing login, game loop and UI. Look for an existing room server or gateway before creating another.
+- For private rooms on Oblien, use `onvo-multiplayer/oblien` and `docs/oblien.md`. Prepare the VM request locally and keep the deployment token in the provisioning job.
+- For games hosted by ONVO, use `createPlatform` from `onvo-multiplayer/api` and `docs/onvo-api.md`. Read `api.gameOptions()` for current categories, languages and modes. Keep credentials outside games. Stage a private build first. Enabling a play link and publishing to the Store are separate decisions.
+- For personal links, use `game.instance` in an interactive game. Test creation, a response from another player and owner-only results. No room is needed.
 - A game running inside the ONVO player already receives `game` in `mount(root, game)`. Use that bridge. For an existing ONVO game on a different domain, see `docs/custom-domains.md` in the SDK. Neither flow needs a second room server.
 
 ## Get a working baseline

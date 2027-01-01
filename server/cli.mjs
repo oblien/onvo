@@ -18,7 +18,8 @@ Add online rooms, voice and text chat, and shared game state.
   npx onvo guide             Print integration instructions for coding agents
   npx onvo serve             Run the private room service
 
-See docs/quickstart.md for setup and hosting options.`;
+See docs/quickstart.md for setup, docs/oblien.md for private room VMs
+and docs/onvo-api.md for games hosted by ONVO.`;
 if (command !== 'serve') {
   if (command === 'init' && args.length <= 1 && !args[0]?.startsWith('-')) {
     const folder = resolve(args[0] ?? 'onvo-starter');

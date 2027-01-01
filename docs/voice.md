@@ -76,6 +76,6 @@ Call the returned cleanup function when your controls unmount. Closing the room 
 
 ## Verify with two players
 
-Run a local LiveKit instance with loopback signaling and reachable WebRTC ports. In the SDK checkout, set `ONVO_DEMO_VOICE` to its `ws://127.0.0.1:PORT` address and provide `ONVO_DEMO_KEY` and `ONVO_DEMO_SECRET` through your local environment. These variables are only for the loopback example.
+Run a local LiveKit instance with loopback signaling and reachable WebRTC ports. In your project, set `ONVO_DEMO_VOICE` to its `ws://127.0.0.1:PORT` address and provide `ONVO_DEMO_KEY` and `ONVO_DEMO_SECRET` through your local environment. These variables are only for the loopback example.
 
-Run `npm run demo` and open the printed URL in two tabs. Both should show **Listening** before either player requests mic permission. Turn on one mic, confirm the second player hears it, then turn it off and leave. To automate this with simulated audio in the SDK checkout, run `npm run build`, `npx playwright install chromium` and `npm run test:site` with the same demo variables. The test verifies actual incoming audio packets and microphone release.
+Run `npx onvo demo` and open the printed URL in two tabs. Start a room and join from the second tab. Both should show **Listening** before either player requests mic permission. Turn on one mic, confirm the second player hears it, then turn it off and leave. Check that the browser releases the microphone.

@@ -41,10 +41,18 @@ The listener defaults to `127.0.0.1:4179`. Configure `HOST` and `PORT` to change
 
 ## Docker
 
-From the SDK checkout, run `npm ci` and `npm pack`. Keep a single `onvo-multiplayer-*.tgz` in the build directory alongside the [Dockerfile](../examples/Dockerfile). Build the image, then start the service with a read-only secret file.
+From a project with the SDK installed, package the installed version in a fresh build directory. This keeps your game files and credentials out of the Docker build context. The included Dockerfile installs the server and its optional LiveKit dependency.
 
 ```sh
-docker build -t rally-rooms -f examples/Dockerfile .
+mkdir room-image
+npm pack --ignore-scripts ./node_modules/onvo-multiplayer --pack-destination room-image
+cp node_modules/onvo-multiplayer/examples/Dockerfile room-image/
+docker build -t rally-rooms room-image
+```
+
+Mount the service key as a read-only file and publish the service on loopback behind your gateway.
+
+```sh
 docker run --rm -p 127.0.0.1:4179:4179 \
   -e ONVO_GAMES=rally -e ONVO_ORIGINS=https://race.example.com \
   --mount type=bind,src=/run/secrets/room-key,dst=/run/oblien-secrets/ONVO_API_KEY,readonly \

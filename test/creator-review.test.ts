@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPlatform } from '../src/platform.js';
+import { createPlatform, gameOptions } from 'onvo-multiplayer/api';
+import * as sdk from 'onvo-multiplayer';
+
+test('the hosted API and existing root entry share one client and one options snapshot', () => {
+  assert.equal(createPlatform, sdk.createPlatform);
+  assert.equal(gameOptions, sdk.gameOptions);
+});
+
+test('game options are available offline and live discovery sends no creator credential', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
+    assert.equal(url.href, 'https://api.onvo.me/v3/games/discover/options');
+    assert.equal(init.method, 'GET');
+    assert.equal(new Headers(init.headers).has('authorization'), false);
+    return Response.json({ data: gameOptions });
+  });
+  const api = createPlatform({ getAccessToken: () => assert.fail('public request') });
+  assert.ok(gameOptions.categories.length && gameOptions.locales.length);
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.deepEqual(await api.gameOptions(), gameOptions);
+  assert.equal(fetch.mock.callCount(), 1);
+});
 
 test('creator operations use authenticated, version-specific requests without implicit publication', async (t) => {
   const calls: unknown[] = [];

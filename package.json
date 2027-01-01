@@ -1,6 +1,7 @@
 {
   "name": "onvo-multiplayer",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -17,8 +18,10 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist/{index,http,embed,oblien,room-scaling,game,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
+    "LICENSE",
+    "dist/{index,http,embed,oblien,room-scaling,game,game-options,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
     "dist/browser.js",
+    "dist/browser-licenses.txt",
     "server/cli.mjs",
     "server/check.mjs",
     "dist/server.js",
@@ -49,6 +52,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./api": {
+      "types": "./dist/platform.d.ts",
+      "import": "./dist/platform.js"
+    },
     "./oblien": {
       "types": "./dist/oblien.d.ts",
       "node": "./dist/oblien.js"
@@ -72,6 +79,10 @@
     "./game": {
       "types": "./dist/game.d.ts",
       "import": "./dist/game.js"
+    },
+    "./game-options": {
+      "types": "./dist/game-options.d.ts",
+      "import": "./dist/game-options.js"
     },
     "./preview": {
       "types": "./preview.d.mts",

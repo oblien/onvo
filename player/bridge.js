@@ -16,7 +16,7 @@ export function run(mount) {
         const timer = setTimeout(() => {
           pending.delete(id);
           reject(Object.assign(new Error('timeout'), { code: 'timeout' }));
-        }, 8500);
+        }, type === 'instance' ? 65000 : 8500);
         pending.set(id, (error, result) => {
           clearTimeout(timer);
           pending.delete(id);
@@ -221,6 +221,22 @@ export function run(mount) {
         storageMode = data.storageMode;
         if (!handlers) {
           try {
+            if (data.instance) {
+              let role = data.instance.role;
+              const call = (action, input) => Promise.resolve().then(() => command('instance', { action, input }));
+              game.instance = Object.freeze({
+                get role() { return role; },
+                preview: !!data.instance.preview,
+                read: () => call('read'),
+                async create(input) {
+                  const value = await call('create', input);
+                  role = value.role;
+                  return value;
+                },
+                submit: (data, answers) => call('submit', { data, answers }),
+                results: before => call('results', before),
+              });
+            }
             if (data.milestones === true) {
               const kinds = ['level.start', 'level.complete', 'level.fail', 'objective.complete', 'tutorial.complete'];
               const sent = new Set();

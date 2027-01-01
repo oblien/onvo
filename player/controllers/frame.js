@@ -133,6 +133,7 @@ export async function fetchGameSource(game, signal) {
 
 export function connectGame({
   activity,
+  instance,
   frame,
   signal,
   options,
@@ -150,7 +151,7 @@ export function connectGame({
     if (!signal.aborted) port1.postMessage({ type, ...data });
   };
   const sync = () => send('view', {
-    payload: session.view(), storageMode: session.storageMode, ...(activity?.milestone && { milestones: true }),
+    instance: instance?.context(), payload: session.view(), storageMode: session.storageMode, ...(activity?.milestone && { milestones: true }),
   });
   let ready = false,
     limit = 0,
@@ -224,6 +225,12 @@ export function connectGame({
     if (!Number.isSafeInteger(cmd?.id)) return;
     if (++limit > 48) return send('ack', { id: cmd.id, error: 'rate_limit' });
     try {
+      if (cmd.type === 'instance') {
+        if (!instance || cmd.session !== session.sessionId()) throw Error('unavailable');
+        const gesture = !frame.inert && navigator.userActivation?.isActive && document.activeElement === frame;
+        const result = await instance.run(cmd.payload, gesture);
+        return send('ack', { id: cmd.id, result });
+      }
       const result = cmd.type==='placement'
         ? (activity ? await activity.placement(cmd) : cmd.payload?.action==='list'?[]:false)
         : await session.command(cmd);

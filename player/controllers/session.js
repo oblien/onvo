@@ -27,8 +27,8 @@ function admission({ game, endpoint = location.origin + '/v3', getToken, firstPa
   function checkSession() {
     if (firstParty && identity !== browserSession()) throw Error('session_changed');
   }
-  async function restore() {
-    if (!firstParty || !identity || access()) return;
+  async function restore(expired = false) {
+    if (!firstParty || !identity || (!expired && access())) return;
     restoring ??= fetch('/api/auth/refresh', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000) }).finally(() => {
       restoring = undefined;
     });
@@ -117,6 +117,25 @@ function admission({ game, endpoint = location.origin + '/v3', getToken, firstPa
   }
   return Object.assign(use, {
     ensure,
+    async withInstances(fn) {
+      if (!firstParty || window.self !== window.top) throw Error('unavailable');
+      await ensure();
+      const api = createPlatform({
+        endpoint: location.origin + '/v3',
+        getAccessToken: identity ? () => { checkSession(); return decodeURIComponent(access() || ''); } : undefined,
+      });
+      let value;
+      try {
+        value = await fn(api.instances);
+      } catch (error) {
+        if (!identity || error.status !== 401) throw error;
+        // Reuse the same request ID and verify the original session after refresh.
+        await restore(true);
+        value = await fn(api.instances);
+      }
+      checkSession();
+      return value;
+    },
     feedback: (body, client_id, signal) =>
       accountRequest('games/' + encodeURIComponent(game.game) + '/feedback', { body, client_id }, signal),
     reportGame: (reason, signal) =>
@@ -470,6 +489,7 @@ export function createSession(options, events) {
     feedback: (...args) => client.feedback(...args),
     reportGame: (...args) => client.reportGame(...args),
     reportCreator: (...args) => client.reportCreator(...args),
+    withInstances: fn => client.withInstances(fn),
     billing: client.billing,
     gift: client.gift,
     list: () => client(({ rooms }) => rooms.list()),

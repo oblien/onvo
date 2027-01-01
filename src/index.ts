@@ -1125,4 +1125,3 @@ async function openRoom(
 }
 
 export * from './platform.js';
-export { gameSiteDocument, type GameDomain } from './embed.js';

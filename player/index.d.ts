@@ -1,4 +1,5 @@
 import type { PublishedPlayerOptions } from './game.js';
+import type { GameMode, LinkAction } from './game-options.js';
 export type { GameViewport, PlayerLayout, PlayerOptions } from './game.js';
 export interface PlayerGame {
   game: string;
@@ -7,6 +8,8 @@ export interface PlayerGame {
   /** Playing alone is only offered when this is 1, the default. */
   min_players?: number;
   online: boolean;
+  mode?: GameMode;
+  link_action?: LinkAction;
   guests?: boolean;
   creator?: string;
   public_rooms?: number | null;

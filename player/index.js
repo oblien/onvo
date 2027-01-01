@@ -1,3 +1,5 @@
+import { personalLink } from './components/personal-link.js';
+import linkCss from './styles/personal-link.css';
 import { gameActions } from './components/game-actions.js';
 import { hostNotice } from './controllers/host-notice.js';
 import { gameReleases } from './controllers/releases.js';
@@ -60,7 +62,7 @@ export function createPlayer(options) {
   else root.insertAdjacentHTML('afterbegin', launchScreen(game, locale, !!options.firstParty, options.logo));
   if (options.firstParty) root.classList.add('hosted');
   const style = document.createElement('style');
-  style.textContent = base + chatCss + panels + gamesCss + responsive + choiceIcons + controls + badgesCss + profilesCss + plusCss + sponsorCss;
+  style.textContent = base + chatCss + panels + gamesCss + responsive + choiceIcons + controls + badgesCss + profilesCss + plusCss + sponsorCss + linkCss;
   root.appendChild(style);
   const $ = (id) => root.querySelector('#' + id);
   for (const node of root.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
@@ -438,6 +440,7 @@ export function createPlayer(options) {
     let startup, step = 'network';
     signal.addEventListener('abort', () => clearTimeout(startup), { once: true });
     gameFrame = connectGame({
+      instance: game.mode === 'interactive' ? personalLink({ ...shared, signal }) : undefined,
       activity,
       frame,
       signal,

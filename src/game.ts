@@ -1,10 +1,10 @@
 /** The complete surface available to a hosted game. The player supplies it at mount time. */
 import type { GameStorage, RoomDocuments, ReadableDocuments } from './storage.js';
+import type { gameOptions } from './game-options.js';
 import type { Group, Json, PlayerGender, RoomCollection, RoomDataChange, RoomRates } from './index.js';
 
-export type PlayerLayout = 'immersive' | 'standard' | 'portrait' | 'minimal';
-export type LoadingScene =
-  | 'strip' | 'name' | 'window' | 'portal' | 'cards' | 'mosaic' | 'blinds' | 'cinema' | 'rise' | 'quiet' | 'custom';
+export type PlayerLayout = typeof gameOptions.layouts[number];
+export type LoadingScene = typeof gameOptions.loading_scenes[number];
 /** What players see on the web while the game loads. The apps have a screen of their own and never load any of this. */
 export interface LoadingOptions {
   scene?: LoadingScene;
@@ -18,8 +18,8 @@ export interface LoadingOptions {
 export interface PlayerOptions {
   loading?: LoadingOptions;
   layout?: PlayerLayout;
-  orientation?: 'any' | 'portrait' | 'landscape';
-  room_start?: 'fresh' | 'solo';
+  orientation?: typeof gameOptions.orientations[number];
+  room_start?: typeof gameOptions.room_starts[number];
   /** Named collections copied into each room from its published build. */
   room_data?: RoomCollection[];
 }
@@ -105,12 +105,40 @@ export type GameSnapshot<State extends Json = Json> = Readonly<{
   connected: boolean;
 }>;
 
+export type InstanceView = Readonly<{
+  role: 'manage' | 'participate';
+  title: string;
+  config: Json;
+  questions: number;
+  paused: boolean;
+  count: number;
+}>;
+export type InstanceReceipt = { position: number; score: number | null };
+export type InstanceResults = {
+  items: (InstanceReceipt & { data: Json; created_at: string })[];
+  next: number | null;
+};
+/** Available only in interactive games. ONVO binds the link and authenticates the visitor. */
+export interface GameInstance {
+  readonly role: 'setup' | 'participate' | 'manage';
+  readonly preview: boolean;
+  /** Null during setup. Read again to refresh the count or pause status. */
+  read(): Promise<InstanceView | null>;
+  /** Call on a player gesture. Only config and title are public. */
+  create(input: { title: string; config: Json; answerKey?: string[] }): Promise<InstanceView>;
+  /** Call on a visitor gesture. Only the owner can read the response data. */
+  submit(data: Json, answers?: string[]): Promise<InstanceReceipt>;
+  /** Owner only. Newest first. Pass next as before to read the next page. */
+  results(before?: number): Promise<InstanceResults>;
+}
+
 export interface GameContext<
   State extends Json = Json,
   Action extends Json = Json,
   Motion extends Json = Json,
 > {
   readonly snapshot: GameSnapshot<State>;
+  readonly instance?: GameInstance;
   readonly player: GamePlayer;
   readonly players: readonly GamePlayer[];
   readonly ui: { openProfile(seat: string): void };

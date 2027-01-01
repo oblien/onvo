@@ -9,6 +9,7 @@ export function renderPlayer(
   game: PlayerGame,
   options?: {
     hosted?: boolean;
+    instance?: { id: string; paused: boolean; questions: number; role: 'manage' | 'participate' };
     gameActions?: Record<'reload' | 'page' | 'feedback' | 'text' | 'prompt' | 'sent' | 'closed' | 'limit' |
       'profile' | 'reportGame' | 'reportCreator' | 'reportPrompt' | 'reported' | 'reportSend' |
       'cancel' | 'send' | 'retry', string>;

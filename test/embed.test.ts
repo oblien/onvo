@@ -25,6 +25,7 @@ test('owner requests bind one release and can disconnect only the selected bindi
   });
   const api = createPlatform({ endpoint: 'http://localhost/v3', getAccessToken: () => 'creator-session' });
   await api.domains.prepare('rally', binding.domain, 'link');
+  await api.domains.prepare('rally', binding.domain, 'link', 'oblien');
   const current = await api.domains.get('rally');
   assert.equal(current?.id, binding.id);
   await api.domains.verify('rally', binding.id);
@@ -33,6 +34,7 @@ test('owner requests bind one release and can disconnect only the selected bindi
   const path = '/v3/games/rally/domain';
   assert.deepEqual(calls, [
     ['POST', path, { domain: binding.domain, source: 'link' }],
+    ['POST', path, { domain: binding.domain, source: 'link', hosting: 'oblien' }],
     ['GET', path, undefined],
     ['POST', path + '/verify', { id: binding.id }],
     ['DELETE', path + '/' + binding.id, undefined],

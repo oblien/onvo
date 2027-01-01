@@ -1,0 +1,46 @@
+#onvo-player #bar #personalLink {
+  min-width: 0;
+  padding-inline: 16px;
+  color: var(--lime);
+  white-space: nowrap;
+  font-weight: 500;
+  border-radius: 100px;
+}
+#onvo-player #instanceSheet {
+  background: var(--solid);
+  color: var(--ink);
+  padding: 26px;
+  border: 0;
+  border-radius: 26px;
+  margin: auto;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  text-align: start;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}
+#onvo-player #instanceSheet::backdrop {
+  background: rgb(0 0 0 / 54%);
+  backdrop-filter: blur(12px);
+}
+#onvo-player #instanceSheet small { font-size: 13px; color: var(--lime); }
+#onvo-player #instanceSheet h2 { font-size: 24px; margin: 14px 0 8px; line-height: 1.2; }
+#onvo-player #instanceSheet p { font-size: 15px; color: var(--secondary); margin: 0 0 18px; line-height: 1.5; }
+#onvo-player #instanceSheet :is(input, bdi) {
+  display: block;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 14px;
+  border: none;
+  padding: 14px;
+  width: 100%;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
+#onvo-player #instanceSheet input { user-select: text; }
+#onvo-player #instanceSheet button { border-radius: 100px; width: 100%; margin-top: 8px; min-height: 46px; }
+#onvo-player #instanceSheet button:last-child { background: transparent; color: var(--secondary); }
+#onvo-player #instanceSheet button.primary { background: var(--lime); color: var(--on-lime); }
+@media (max-width: 460px) {
+  #onvo-player #bar #personalLink { font-size: 13px; padding-inline: 12px; }
+}

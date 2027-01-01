@@ -20,6 +20,10 @@ async function buildServer() {
     alias: { hono: 'hono', ws: 'ws', '@sinclair/typebox': '@sinclair/typebox' },
     external: ['bufferutil', 'utf-8-validate', 'livekit-server-sdk'],
   });
+  await writeNotices(result, 'dist/server-licenses.txt');
+}
+
+async function writeNotices(result, output) {
   const deps = new Set(Object.keys(result.metafile.inputs)
     .map(path => /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(path)?.[1]).filter(Boolean));
   const require = createRequire(import.meta.url);
@@ -33,7 +37,7 @@ async function buildServer() {
     const license = await readFile(join(dir, dep === '@sinclair/typebox' ? 'license' : 'LICENSE'), 'utf8');
     notices.push(dep + '\n' + license);
   }
-  await writeFile(src('dist/server-licenses.txt'), notices.join('\n'));
+  await writeFile(src(output), notices.join('\n'));
 }
 
 await Promise.all([
@@ -41,7 +45,8 @@ await Promise.all([
   copyFile(src('server/api.d.ts'), src('dist/server.d.ts')),
   // Keep the creator-only archive writer out of the platform module until staging.
   build(browserBundle('src/upload.ts', 'dist/upload.js')),
-  build(browserBundle('src/index.ts', 'dist/browser.js')),
+  build({ ...browserBundle('src/index.ts', 'dist/browser.js'), metafile: true })
+    .then(result => writeNotices(result, 'dist/browser-licenses.txt')),
   build(browserBundle('player/index.js', 'dist/player.js')),
   build({ ...browserBundle('player/voice.js', 'dist/voice.js'), external: ['./livekit.js'] }),
   copyFile(src('player/voice.d.ts'), src('dist/voice.d.ts')),
@@ -56,7 +61,11 @@ await Promise.all([
 ]);
 // Use npm's publish allowlist so the offline starter gets the same public SDK.
 // The tarball stays outside that allowlist and contains no workspace credentials.
-const [{ filename }] = JSON.parse(execFileSync('npm', [
+const [{ filename, files }] = JSON.parse(execFileSync('npm', [
   'pack', '--workspaces=false', '--ignore-scripts', '--json', '--pack-destination', 'dist',
 ], { cwd: src('.'), encoding: 'utf8' }));
+const packed = new Set(files.map(file => file.path));
+for (const path of ['LICENSE', 'dist/browser-licenses.txt', 'dist/server-licenses.txt', 'dist/livekit-license.txt']) {
+  if (!packed.has(path)) throw Error('Missing SDK license file in npm package: ' + path);
+}
 await rename(src('dist/' + filename), src('dist/onvo-sdk.tgz'));

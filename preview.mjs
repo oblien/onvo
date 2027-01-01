@@ -36,6 +36,8 @@ export async function renderPlayer(game, options = {}) {
   const config = JSON.stringify({
     game: {
       game: id,
+      mode: game.mode,
+      link_action: game.link_action,
       title,
       capacity,
       min_players,
@@ -57,6 +59,7 @@ export async function renderPlayer(game, options = {}) {
     archive,
     locale,
     firstParty: hosted,
+    instance: hosted && !solo && game.mode === 'interactive' ? options.instance : undefined,
     activityV2: activityV2 || undefined,
     milestones: (activityV2 && process.env.ONVO_ANALYTICS_MILESTONES === '1') || undefined,
     performanceEnabled: (activityV2 && process.env.ONVO_ANALYTICS_PERFORMANCE === '1') || undefined,

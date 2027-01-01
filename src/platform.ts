@@ -1,18 +1,10 @@
 import { readers, writers } from './storage.js';
-import type { LoadingScene, PlayerOptions, PublishedPlayerOptions } from './game.js';
+import type { InstanceView, InstanceReceipt, InstanceResults, LoadingScene, PlayerOptions, PublishedPlayerOptions } from './game.js';
+import type { Category, GameLocale, GameMode, GameOptions, LinkAction } from './game-options.js';
+export * from './game-options.js';
+export * from './embed.js';
+
 /** Creator API for browsers, scripts and CI. Keep account tokens outside the game. */
-export type Category =
-  | 'adventure'
-  | 'sandbox'
-  | 'action'
-  | 'racing'
-  | 'party'
-  | 'simulation'
-  | 'puzzle'
-  | 'strategy'
-  | 'sports'
-  | 'other';
-export type GameLocale = 'en' | 'ar';
 export type GameLanguages = {
   /** Language of the main title and description. Defaults to English. */
   default_locale?: GameLocale;
@@ -21,11 +13,25 @@ export type GameLanguages = {
   /** Languages supported by the game itself. An empty list means unspecified. */
   languages?: GameLocale[];
 };
+export type PersonalLink = {
+  id: string; game: string; title: string; paused: boolean; count: number; updated_at: string;
+  available: boolean; game_title: string | null; image: string | null;
+};
+export type PersonalGame = InstanceView & { id: string; game: string; updated_at: string };
+export function personalGamePath(game: string, instance: string) {
+  return '/g/' + id(game) + '/i/' + instanceId(instance);
+}
+function instanceId(value: string) {
+  if (!/^[a-f0-9]{32}$/.test(value)) throw Error('Invalid personal link');
+  return value;
+}
 export type GameInput = GameLanguages & {
   game: string;
   title: string;
   category: Category;
   description?: string;
+  mode?: GameMode;
+  link_action?: LinkAction;
   online?: boolean;
   capacity?: number;
   min_players?: number;
@@ -42,7 +48,9 @@ export type GameInput = GameLanguages & {
   image_ids?: string[];
 };
 type Manifest = GameLanguages &
-  Required<Omit<GameInput, keyof GameLanguages | 'image_ids' | 'min_players' | 'player'>> & {
+  Required<Omit<GameInput, keyof GameLanguages | 'mode' | 'link_action' | 'image_ids' | 'min_players' | 'player'>> & {
+    mode?: GameMode;
+    link_action?: LinkAction;
     player: PublishedPlayerOptions;
     images: string[];
     min_players?: number;
@@ -115,6 +123,7 @@ export type Search = {
   sort?: 'latest' | 'rating' | 'popular';
   creator?: string;
   solo?: boolean;
+  mode?: GameMode;
   q?: string;
   online?: boolean;
   category?: Category;
@@ -164,12 +173,30 @@ export function createPlatform({
       input => request<import('./upload.js').Permit>(builds + '/upload', 'POST', input),
       upload => request<Release>(builds, 'POST', { upload }), options);
   }
+  const personal = (key: string, token: string) => game(key) + '/instances/' + instanceId(token);
   type Upload = { file_id?: string; url?: string; ready?: boolean };
   return {
+    /** Discover the server's current choices. Use gameOptions for the bundled snapshot. */
+    gameOptions: () => request<GameOptions>('/games/discover/options', 'GET', undefined, false),
+    instances: {
+      list: (query?: { before?: number; limit?: number; q?: string }) =>
+        request<{ items: PersonalLink[]; next: number | null }>('/games/library/links', 'GET', undefined, true, query),
+      create: (key: string, input: { version: number; request_id: string; title: string; config: import('./index.js').Json; answer_key?: string[] }) =>
+        request<PersonalGame>(game(key) + '/instances', 'POST', input),
+      get: (key: string, token: string) =>
+        request<PersonalGame>(personal(key, token), 'GET', undefined, !!getAccessToken),
+      submit: (key: string, token: string, input: { version: number; request_id: string; data: import('./index.js').Json; answers?: string[] }) =>
+        request<InstanceReceipt>(personal(key, token) + '/responses', 'POST', input, !!getAccessToken),
+      results: (key: string, token: string, query?: { before?: number; limit?: number }) =>
+        request<InstanceResults>(personal(key, token) + '/responses', 'GET', undefined, true, query),
+      pause: (key: string, token: string, paused: boolean) =>
+        request<{ ok: true }>(personal(key, token), 'PATCH', { paused }),
+      remove: (key: string, token: string) => request<{ ok: true }>(personal(key, token), 'DELETE'),
+    },
     domains: {
       get: (key: string) => request<import('./embed.js').GameDomain | null>(game(key) + '/domain'),
-      prepare: (key: string, domain: string, source: 'store' | 'link') =>
-        request<import('./embed.js').GameDomain>(game(key) + '/domain', 'POST', { domain, source }),
+      prepare: (key: string, domain: string, source: 'store' | 'link', hosting?: import('./embed.js').GameHosting) =>
+        request<import('./embed.js').GameDomain>(game(key) + '/domain', 'POST', { domain, source, hosting }),
       verify: (key: string, binding: string) =>
         request<import('./embed.js').GameDomain>(game(key) + '/domain/verify', 'POST', { id: id(binding) }),
       disconnect: (key: string, binding: string) =>

@@ -1,23 +1,27 @@
 # ONVO multiplayer SDK
 
-> Add online rooms, voice and text chat, and shared game state to a game. Players use the site's accounts.
+> Add rooms, voice, text chat and shared game state with your site's accounts or use the ONVO API for hosted games.
 
 ## Start here
 
+- [Oblien](docs/oblien.md) — use your own players, run rooms on a private VM and plan capacity.
+- [ONVO API](docs/onvo-api.md) — discover game options, manage hosted games and create personal links with ONVO accounts.
 - [Coding agent guide](skills/onvo-multiplayer/SKILL.md) — choose an integration, wire it into a game and verify it with two players.
 - [Quickstart](docs/quickstart.md) — install the SDK, issue player grants and connect the browser.
+- [Room controls](docs/rooms.md) — manage players, chat, shared state and reconnects.
+- [Room metrics](docs/metrics.md) — monitor the server and define play metrics for your site.
 - [Example backend](examples/site.mjs) and [browser](examples/site.html) — runnable loopback demo with synthetic players.
 - Run `npx onvo guide` in a project with the SDK installed. Run `npx onvo check --json` to test two local clients without network credentials.
 
 ## Hosting
 
-- [Oblien](docs/oblien.md) — recommended private room VM, gateway, secret delivery and capacity planning.
 - [Self-hosting](docs/self-hosted.md) — the same room server inside Node.js or in a container.
 - [Voice](docs/voice.md) — optional LiveKit server, opt-in microphone and mute controls for either path.
 - [Custom domains](docs/custom-domains.md) — embed a game already hosted on ONVO with ONVO sign-in.
 
 ## API
 
+- `onvo-multiplayer/api` — createPlatform for hosted games and gameOptions for offline listing choices.
 - `onvo-multiplayer` — createClient, room discovery, events, state, chat and host controls.
 - `onvo-multiplayer/voice` — connectVoice for a joined room.
 - `onvo-multiplayer/server` — createMultiplayer, createRoomServer and liveKit. Use on the backend only.

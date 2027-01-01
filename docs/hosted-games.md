@@ -2,7 +2,9 @@
 
 Add online rooms, voice and text chat, and shared game state to your game. Keep your own accounts, rules and UI.
 
-Start with the [two-player demo](quickstart.md). [Deploy on Oblien](oblien.md) or [self-host with Node.js or Docker](self-hosted.md). Both support [opt-in voice through LiveKit](voice.md).
+Start with the [two-player demo](quickstart.md). For your own players, [deploy on Oblien](oblien.md) or [self-host with Node.js or Docker](self-hosted.md). Both support [opt-in voice through LiveKit](voice.md). For games hosted by ONVO, [use the ONVO API](onvo-api.md).
+
+The SDK is licensed under Apache-2.0. See `LICENSE` and the third-party notices in `dist/`.
 
 For coding agents, run `npx onvo guide` after installing the SDK. Test two players locally with `npx onvo check --json`. Run `npx onvo init my-room` to create an editable starter.
 
@@ -18,19 +20,18 @@ The ONVO parent handles sign-in, room tickets, sockets and microphone permission
 
 ## Install
 
-Run `npm install onvo-multiplayer` to install the SDK. To build it from source, run `npm pack` in the SDK repository and install the generated tarball with `npm install /path/to/onvo-multiplayer-0.0.1.tgz`. Use Node 22.4+ or 24 for the examples.
+Run `npm install onvo-multiplayer` to install the SDK. To build it from source, run `npm pack` in the SDK repository and install the generated tarball with `npm install /path/to/onvo-multiplayer-0.1.0.tgz`. Use Node 22.4+ or 24 for the examples.
 
 ```js
-import { createPlatform } from 'onvo-multiplayer'
+import { createPlatform } from 'onvo-multiplayer/api'
 import { readFile } from 'node:fs/promises'
 
 const api = createPlatform({
-  endpoint: 'http://127.0.0.1:39806/v3',
   getAccessToken: () => process.env.ONVO_ACCESS_TOKEN
 })
 const game = 'my-island'
 await api.register({
-  game, title: 'My Island', category: 'sandbox', online: true,
+  game, title: 'My Island', category: 'sandbox', mode: 'online',
   player: { layout: 'immersive', orientation: 'any', room_start: 'fresh' }
 })
 const build = await api.stage(game, await readFile('dist/game.js', 'utf8'))
