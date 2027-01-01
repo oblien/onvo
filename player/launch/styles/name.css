@@ -1,0 +1,29 @@
+/* The name is the picture. It fills up with the art, on a light ground. */
+#loading.onvoLaunch { background: #f1f4ea; color: #1b1e17; }
+.launchWordmark { filter: invert(1); }
+.launchCaption { inset: 0 var(--edge); align-content: center; }
+#loadGame { font-size: min(var(--fit), var(--tall), 42cqh); line-height: .9; letter-spacing: -.055em; }
+#loadGame:dir(rtl) { line-height: 1.1; }
+#loadGame:not(:has(.launchLogo)) { color: #1b1e1714; }
+#loadGame[data-name]::after {
+  content: attr(data-name);
+  position: absolute;
+  inset: -.1em -.06em -.2em;
+  padding: .1em .06em .2em;
+  /* A little ink over the art, so that a bright sky can still be read. */
+  background: linear-gradient(#1b1e1752, #1b1e1752), var(--art, linear-gradient(var(--accent), var(--accent))) center / 112% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  clip-path: inset(calc(100% - 100% * var(--load)) 0 0 0);
+  transition: clip-path .7s var(--smooth);
+  animation: onvo-pan 9s ease-in-out infinite alternate;
+}
+@keyframes onvo-pan { from { background-position: 0 0, 20% 40%; } to { background-position: 0 0, 80% 62%; } }
+.launchLogo { --logo: 46cqh; }
+.launchLogo img { max-width: 78cqw; }
+#loadMeter { margin-top: 38px; font-size: 19px; }
+.launchStatus { color: #4d5447; opacity: 1; }
+@container launch (orientation: portrait) {
+  #loadGame[data-name]::after { background-size: auto, auto 170%; }
+}

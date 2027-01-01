@@ -1,0 +1,125 @@
+#onvo-player #bar #voice[data-state='plus']::after {
+  content: '+';
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 5px;
+  background: var(--lime);
+  color: #0c1008;
+  font: 800 12px/1 system-ui;
+  border-radius: 50%;
+  display:grid;
+  place-items:center;
+  width: 13px;
+  height: 13px;
+}
+#onvo-player #voicePlus {
+  --vp-gap: max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  color-scheme: dark;
+  color: #fff;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  border: none;
+  border-radius: 28px;
+  margin: auto;
+  width: min(390px,100% - 2 * var(--vp-gap));
+  max-width: none;
+  max-height: calc(100dvh - var(--top) - max(var(--gutter),var(--safe-b)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 100px #0009;
+  background: #0c0d0b;
+  font: inherit;
+  text-align: start;
+}
+#onvo-player #voicePlus[open] {display: grid}
+#onvo-player #voicePlus::backdrop {background:#0009}
+#onvo-player #voicePlus[data-step=offer] {
+  width: min(774px,100% - 2 * var(--vp-gap));
+  grid-template-columns: 0.94fr 1.06fr;
+}
+#onvo-player #voicePlus .vpClose {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 3;
+  min-height: 38px;
+  width: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff19;
+}
+#onvo-player #voicePlus .vpClose:hover {background:#ffffff30}
+#onvo-player #voicePlus .vpClose i {display: grid; width: 17px; height:17px}
+#onvo-player .vpFeature {
+  min-width: 0;
+  overflow: hidden;
+  padding: 52px 30px 32px;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:20px;
+  background:radial-gradient(ellipse at 30% 0%, #c1fb5540, transparent 70%);
+}
+#onvo-player .vpFeature::after, #onvo-player .vpArt {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  height:100%;
+  width:100%;
+  object-fit:cover;
+}
+#onvo-player .vpFeature::after {
+  content:"";
+  background:linear-gradient(180deg,#0c0d0b44, #0c0d0b6b 23%,#0c0d0bed 66%,#0c0d0b);
+}
+#onvo-player .vpWave {
+  display:flex;
+  flex:1;
+  justify-content:center;
+  align-items:center;
+  min-height:92px;
+  gap:5px;
+  color:var(--lime);
+}
+#onvo-player .vpWave span { background:currentColor; width:4px; border-radius:9px; }
+#onvo-player .vpMic {
+  display:grid;
+  place-items:center;
+  width:72px;
+  height:72px;
+  margin:0 10px;
+  padding:19px;
+  color:#0a0a0a;
+  border-radius:50%;
+  background:var(--lime);
+  box-shadow:0 0 0 10px #c1fb552b, 0 12px 45px #0003;
+}
+#onvo-player .vpInfo strong {color:var(--lime);font-size:15px;}
+#onvo-player .vpInfo h2 {margin:10px 0;font-size:clamp(28px,3.8vw,42px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance;}
+#onvo-player .vpInfo p {line-height:1.5;margin:0;color:#fffd;text-wrap:pretty;font-size:15px}
+#onvo-player [dir=rtl] .vpInfo h2 {letter-spacing:normal;line-height:1.25}
+#onvo-player .vpActions:not(:empty) {display:grid;gap:8px;margin-top:22px}
+#onvo-player #voicePlus .vpActions button {border-radius:100px;min-height:44px}
+#onvo-player .vpCard {padding: 16px 18px 18px 0;min-width:0;--onvo-link:var(--lime);--onvo-action:var(--lime)}
+#onvo-player [dir=rtl] .vpCard {padding:16px 0 18px 18px}
+#onvo-player #voicePlus:not([data-step=offer],[data-step=gift]) .vpCard {display:none}
+#onvo-player #voicePlus[data-step=gift] {width:min(420px,100% - 2 * var(--vp-gap))}
+#onvo-player #voicePlus[data-step=gift] .vpFeature {display:none}
+#onvo-player #voicePlus[data-step=gift] .vpCard {padding:0}
+@media (prefers-reduced-motion:no-preference) {
+  #onvo-player #voicePlus:is([data-step=waiting],[data-step=applying],[data-step=checking]) .vpWave span {animation:vpPulse 900ms ease-in-out infinite alternate}
+  #onvo-player .vpWave span:nth-child(odd) {animation-delay:-.5s}
+  @keyframes vpPulse {from {transform:scaleY(.28)}}
+}
+@media (max-width:710px) {
+  #onvo-player #voicePlus[data-step=offer] {grid-template-columns:1fr}
+  #onvo-player #voicePlus .vpCard {padding:0 12px 12px}
+  #onvo-player #voicePlus[data-step=offer] .vpFeature {padding:19px 21px 14px;gap:3px}
+  #onvo-player #voicePlus[data-step=offer] .vpWave {min-height:68px;transform:scale(.72)}
+  #onvo-player #voicePlus[data-step=offer] .vpInfo h2 {font-size:25px;margin:2px 0 5px}
+  #onvo-player #voicePlus[data-step=offer] .vpInfo p {font-size:14px}
+  #onvo-player #voicePlus[data-step=offer] .vpInfo strong {display:none}
+}

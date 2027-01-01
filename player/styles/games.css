@@ -1,0 +1,293 @@
+/* All games to go on with, as a page of its own over the panel. A sheet on a phone. */
+#onvo-player #gameShelf {
+  --page: 24px;
+  width: min(900px, calc(100vw - var(--left) - var(--right)));
+  height: min(760px, calc(100dvh - var(--top) - var(--bottom)));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 32px;
+  overflow: hidden;
+  color: inherit;
+  background: #121212;
+  box-shadow: var(--rim), 0 30px 90px rgb(0 0 0 / 45%);
+  opacity: 0;
+  translate: 0 18px;
+  scale: 0.98;
+  transition:
+    opacity 0.24s ease,
+    translate 0.42s var(--smooth),
+    scale 0.42s var(--smooth),
+    display 0.42s allow-discrete,
+    overlay 0.42s allow-discrete;
+}
+#onvo-player #gameShelf[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+#onvo-player #gameShelf::backdrop {
+  background: rgb(0 0 0 / 58%);
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    display 0.42s allow-discrete,
+    overlay 0.42s allow-discrete;
+}
+#onvo-player #gameShelf[open]::backdrop {
+  opacity: 1;
+}
+#onvo-player[data-sheet='true'] #gameShelf {
+  --page: 16px;
+  width: 100%;
+  height: calc(100dvh - max(12px, var(--safe-t)));
+  margin: auto 0 0;
+  border-radius: 30px 30px 0 0;
+  box-shadow: inset 0 0.75px 0 rgb(255 255 255 / 20%);
+}
+#onvo-player[data-sheet='true'] #gameShelf:not([open]) {
+  opacity: 1;
+  translate: 0 100%;
+  scale: none;
+}
+@starting-style {
+  #onvo-player #gameShelf[open] {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.98;
+  }
+  #onvo-player #gameShelf[open]::backdrop {
+    opacity: 0;
+  }
+  #onvo-player[data-sheet='true'] #gameShelf[open] {
+    opacity: 1;
+    translate: 0 100%;
+    scale: none;
+  }
+}
+#onvo-player #gameShelf header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px var(--page) 16px;
+}
+#onvo-player #gameShelf h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+#onvo-player[dir='rtl'] #gameShelf h2 {
+  letter-spacing: normal;
+}
+#onvo-player #gameShelf header small {
+  font-size: 15px;
+  margin-top: 3px;
+}
+#onvo-player #gameSearch {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: none;
+  min-height: 48px;
+  margin: 0 var(--page) 4px;
+  padding-inline: 17px;
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--secondary);
+  transition: background 0.16s ease;
+}
+#onvo-player #gameSearch:focus-within {
+  background: var(--hover);
+}
+#onvo-player #gameQuery {
+  flex: 1;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+}
+#onvo-player #gameQuery:placeholder-shown {
+  direction: inherit;
+}
+#onvo-player #gameChoices {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 14px var(--page) max(24px, var(--safe-b));
+}
+#onvo-player .posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  #onvo-player .posters {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+}
+/* Nothing but the art of a game, which melts into its own colors under two lines of words. */
+#onvo-player .poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 0.8;
+  padding: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  text-align: start;
+  background: var(--card);
+}
+#onvo-player span.poster {
+  animation: onvo-wait 1.1s ease-in-out infinite alternate;
+}
+@keyframes onvo-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+#onvo-player .poster :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+#onvo-player .poster img {
+  z-index: -1;
+  height: 78%;
+  object-fit: cover;
+  mask-image: linear-gradient(#000 54%, transparent);
+  transition: scale 0.6s var(--smooth);
+}
+/* White words can be read on every art. */
+#onvo-player .poster:has(img)::before {
+  content: '';
+  position: absolute;
+  inset: 38% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(0 0 0 / 52%) 68%);
+}
+#onvo-player .poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+  transition: box-shadow 0.18s ease;
+}
+#onvo-player .poster[aria-pressed='true']::after {
+  box-shadow: inset 0 0 0 3px var(--lime);
+}
+#onvo-player .poster:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#onvo-player .posterWords {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+}
+#onvo-player .posterWords b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+#onvo-player .posterWords small {
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 500;
+}
+#onvo-player .posterMark {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--on-lime);
+  background: var(--lime);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.16s ease,
+    scale 0.3s var(--snappy);
+}
+#onvo-player .poster[aria-pressed='true'] .posterMark {
+  opacity: 1;
+  scale: 1;
+}
+#onvo-player .shelfStatus {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 34px 0;
+  color: var(--secondary);
+  text-align: center;
+}
+#onvo-player .shelfStatus:empty {
+  display: none;
+}
+/* The question before everybody moves. */
+#onvo-player #gameConfirm {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+  padding: 14px var(--page) max(16px, var(--safe-b));
+  background: #1c1c1c;
+  animation: onvo-ask 0.42s var(--smooth);
+}
+@keyframes onvo-ask {
+  from {
+    translate: 0 100%;
+  }
+}
+#onvo-player #gameConfirm b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+}
+#onvo-player #switchGame {
+  flex: none;
+  min-height: 50px;
+  padding-inline: 24px;
+  font-size: 17px;
+}
+#onvo-player[data-sheet='true'] #gameConfirm {
+  display: grid;
+  gap: 12px;
+}
+@media (hover: hover) {
+  #onvo-player #gameShelf .poster:enabled:hover img {
+    scale: 1.05;
+  }
+  #onvo-player #gameShelf .poster:enabled:hover:not([aria-pressed='true'])::after {
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 45%);
+  }
+  #onvo-player #gameShelf :is(#closeShelf, .shelfStatus button):hover {
+    background-color: var(--hover);
+  }
+}

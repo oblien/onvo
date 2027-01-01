@@ -1,0 +1,666 @@
+/* Player tokens, the dark theme of the iPhone app. Its sources are OnvoColor.swift and
+   OnvoLayout.swift. Games live in another document and keep their own styles. */
+#onvo-player {
+  --ink: #fff;
+  --secondary: rgb(255 255 255 / 66%);
+  --tertiary: rgb(255 255 255 / 50%);
+  --lime: #c1fb55;
+  --on-lime: #111609;
+  --danger: #ff4e4d;
+  --danger-soft: rgb(255 78 77 / 15%);
+  --warning: #ffc25c;
+  --surface: rgb(255 255 255 / 8%);
+  --hover: rgb(255 255 255 / 14%);
+  --hairline: rgb(255 255 255 / 10%);
+  /* Cards let a little of the glass below them through. */
+  --card: rgb(28 28 28 / 66%);
+  --glass: rgb(19 19 19 / 72%);
+  --solid: #171717;
+  --bar: rgb(8 10 8 / 64%);
+  --rim: inset 0 0 0 0.75px rgb(255 255 255 / 17%);
+  --smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --snappy: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --gutter: 16px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --top: max(var(--gutter), var(--safe-t));
+  --left: max(var(--gutter), var(--safe-l));
+  --right: max(var(--gutter), var(--safe-r));
+  --bottom: max(var(--gutter), var(--safe-b));
+  --height: 46px;
+  --slot: 42px;
+  --rail: calc(var(--top) + var(--height) + var(--gutter));
+  color-scheme: dark;
+  color: var(--ink);
+  background: #000;
+  font:
+    500 15px/1.4 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.012em;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#onvo-player.hosted {
+  font-family: OnvoGellix, 'SF Arabic', system-ui, sans-serif;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  #onvo-player {
+    --glass: var(--solid);
+    --card: #242424;
+    --bar: rgb(8 10 8);
+    --secondary: var(--ink);
+    --tertiary: var(--ink);
+    --rim: inset 0 0 0 1px rgb(255 255 255 / 40%);
+  }
+  #onvo-player :is(#posterTint, #panel:not(.entryCard) #roomBanner) {
+    display: none;
+  }
+}
+#onvo-player[dir='rtl'] {
+  letter-spacing: normal;
+}
+#onvo-player * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+#onvo-player [hidden] {
+  display: none !important;
+}
+#onvo-player #safe {
+  position: absolute;
+  inset: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  pointer-events: none;
+}
+#onvo-player :is(button, input, select, summary) {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  color: inherit;
+  min-width: 0;
+  touch-action: manipulation;
+  border: none;
+}
+#onvo-player :is(button, input, select) {
+  border-radius: 100px;
+  background: var(--surface);
+  min-height: 44px;
+  padding: 0 16px;
+}
+#onvo-player :is(button, summary) {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    scale 0.28s var(--snappy);
+}
+#onvo-player :is(input, select) {
+  width: 100%;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+#onvo-player input::placeholder {
+  color: var(--tertiary);
+}
+#onvo-player :is(button, summary):active {
+  scale: 0.97;
+}
+#onvo-player :is(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#onvo-player :disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+#onvo-player [data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+#onvo-player svg {
+  height: 20px;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#onvo-player .primary {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+#onvo-player .quiet {
+  background: transparent;
+}
+#onvo-player .danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+#onvo-player .warn {
+  color: var(--danger);
+}
+#onvo-player .icon {
+  padding: 0;
+  width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  flex: none;
+}
+#onvo-player #game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  border: 0;
+  outline: none;
+}
+#onvo-player[data-layout='portrait'] #game {
+  width: min(100%, max(320px, 64dvh));
+  margin-inline: auto;
+}
+
+/* The controls come up while the game grows out of its loading screen. */
+#onvo-player:has(#loading:not([hidden])) #bar:not([hidden], [data-transfer]) {
+  animation: onvo-controls 0.5s 0.35s ease both;
+}
+@keyframes onvo-controls {
+  from {
+    opacity: 0;
+  }
+}
+/* Two groups of controls. Everything between them belongs to the game. No blur here: it would
+   be drawn again for every picture of the game. */
+#onvo-player #shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--rail) + 24px);
+  background: linear-gradient(rgb(0 0 0 / 34%), transparent);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#onvo-player:is(.collapsed, .quiet) #shade,
+#onvo-player:has(#bar[hidden]) #shade {
+  opacity: 0;
+}
+#onvo-player #bar {
+  position: fixed;
+  top: var(--top);
+  left: var(--left);
+  right: var(--right);
+  /* Folded or not, the game keeps the same room for its own interface. */
+  min-height: var(--height);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+#onvo-player .glass {
+  background: var(--bar);
+  box-shadow: var(--rim), 0 4px 16px rgb(0 0 0 / 14%);
+  display: flex;
+  height: var(--height);
+  align-items: center;
+  border-radius: 100px;
+  pointer-events: auto;
+  min-width: 0;
+}
+#onvo-player .dock {
+  flex: none;
+}
+#onvo-player #bar button {
+  position: relative;
+  border-radius: 0;
+  flex: none;
+  min-height: var(--height);
+  min-width: var(--slot);
+  padding: 0;
+  gap: 5px;
+  font-size: 15px;
+  background: transparent;
+}
+/* The buttons fill their capsule. Only the outer ends are round, so that a badge or the ring of
+   the microphone can reach beyond the bar. */
+#onvo-player #bar button:first-child {
+  border-start-start-radius: 100px;
+  border-end-start-radius: 100px;
+}
+#onvo-player #bar :is(#fullscreen, #invite),
+#onvo-player.no-fullscreen #bar #identity {
+  border-start-end-radius: 100px;
+  border-end-end-radius: 100px;
+}
+#onvo-player.no-fullscreen :is(#bar #fullscreen, #full) {
+  display: none;
+}
+#onvo-player #bar button:active {
+  scale: 1;
+}
+#onvo-player #bar button:active > * {
+  scale: 0.88;
+}
+#onvo-player #bar button > * {
+  transition: scale 0.28s var(--snappy), opacity 0.25s ease;
+}
+#onvo-player #bar button:focus-visible {
+  outline-offset: -3px;
+}
+#onvo-player #bar #collapse {
+  padding-inline-start: 5px;
+  min-width: 46px;
+}
+#onvo-player #bar #identity {
+  gap: 9px;
+  justify-content: flex-start;
+  padding-inline: 0 4px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+#onvo-player.no-fullscreen #bar #identity {
+  padding-inline-end: 14px;
+}
+#onvo-player :is(#thumbnail, #menuCover, #playingCover) {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+#onvo-player #identity span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 23vw;
+  text-overflow: ellipsis;
+}
+#onvo-player #bar #people {
+  padding-inline: 15px 9px;
+}
+#onvo-player #count {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player #bar #invite {
+  min-width: 44px;
+  padding-inline-end: 4px;
+  color: var(--on-lime);
+}
+#onvo-player #invite i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+#onvo-player #unread {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 60%);
+}
+#onvo-player #bar #voice[data-state='live'] {
+  color: var(--on-lime);
+}
+#onvo-player #voice[data-state='live'] .voice-waves {
+  background: var(--lime);
+}
+#onvo-player #voice [data-icon] {
+  position: relative;
+}
+#onvo-player #voice[data-state='pending'] {
+  color: var(--warning);
+}
+#onvo-player .voice-waves {
+  position: absolute;
+  inset: 5px 3px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#onvo-player #voice[data-level] .voice-waves {
+  box-shadow: 0 0 0 var(--level, 3px) #c1fb5575;
+  transition: box-shadow 0.12s;
+}
+#onvo-player #voice[data-level='2'] {
+  --level: 5px;
+}
+#onvo-player #voice[data-level='3'] {
+  --level: 7px;
+}
+#onvo-player #voice[data-level='4'] {
+  --level: 9px;
+}
+/* Nobody touched them for a while. A live microphone stays bright. */
+#onvo-player.quiet #bar button:not([data-state='live']) > * {
+  opacity: 0.6;
+}
+#onvo-player #requestBadge,
+#onvo-player #orbRequests {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -2px;
+  min-width: 18px;
+  padding-inline: 5px;
+  border-radius: 16px;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--on-lime);
+  background: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player.quiet #requestBadge {
+  opacity: 1 !important;
+}
+/* Keep the existing mute button reachable while the new game downloads. */
+#onvo-player #bar[data-transfer] {
+  justify-content: flex-end;
+  z-index: 1;
+}
+#onvo-player #bar[data-transfer] .brand-group,
+#onvo-player #bar[data-transfer] .dock > :not(#voice),
+#onvo-player #bar[data-transfer] ~ #orb,
+#onvo-player #bar[data-transfer]:not(:has(#voice:is([data-state='live'], [data-state='pending']))) {
+  display: none;
+}
+#onvo-player #bar[data-transfer] #voice {
+  border-radius: 100px;
+}
+
+/* The same controls as one round button in a corner. */
+#onvo-player #orb {
+  display: none;
+  position: fixed;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 2px;
+  background: none;
+  border-radius: 50%;
+  touch-action: none;
+  filter: drop-shadow(0 3px 8px rgb(0 0 0 / 35%));
+  transition: translate 0.45s var(--smooth), scale 0.28s var(--snappy);
+}
+#onvo-player.collapsed #bar:not([hidden], [data-transfer]) ~ #orb {
+  display: flex;
+  animation: onvo-pop 0.32s var(--snappy);
+}
+@keyframes onvo-pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+#onvo-player #orb[data-dragging] {
+  transition: scale 0.28s var(--snappy);
+  scale: 1.12;
+}
+#onvo-player #orbCover {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--solid);
+  outline: 1.5px solid rgb(255 255 255 / 50%);
+  outline-offset: -1.5px;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#onvo-player.quiet #orb:not([data-dragging]) #orbCover {
+  opacity: 0.55;
+}
+#onvo-player #orbUnread {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 60%);
+}
+#onvo-player #orbRequests:not([hidden]) ~ #orbUnread {
+  display: none;
+}
+#onvo-player:is([data-corner='tl'], [data-corner='tr']) #orb {
+  top: calc(var(--top) + 1px);
+}
+#onvo-player:is([data-corner='bl'], [data-corner='br']) #orb {
+  bottom: var(--bottom);
+}
+#onvo-player:is([data-corner='tl'], [data-corner='bl']) #orb {
+  left: var(--left);
+}
+#onvo-player:is([data-corner='tr'], [data-corner='br']) #orb {
+  right: var(--right);
+}
+#onvo-player.collapsed #bar :is(.brand-group, .dock > :not(#voice)),
+#onvo-player.collapsed .dock:not(:has(#voice:not([hidden], [data-state='plus']))) {
+  display: none;
+}
+/* The microphone keeps a button of its own, on the inner side of the round one. */
+#onvo-player.collapsed .dock {
+  position: fixed;
+}
+#onvo-player.collapsed .dock #voice {
+  border-radius: 100px;
+  min-width: var(--height);
+}
+#onvo-player.collapsed .dock .voice-waves {
+  inset: 5px;
+}
+#onvo-player.collapsed:is([data-corner='tl'], [data-corner='tr']) .dock {
+  top: var(--top);
+}
+#onvo-player.collapsed:is([data-corner='bl'], [data-corner='br']) .dock {
+  bottom: calc(var(--bottom) - 1px);
+}
+#onvo-player.collapsed:is([data-corner='tl'], [data-corner='bl']) .dock {
+  left: calc(var(--left) + 52px);
+}
+#onvo-player.collapsed:is([data-corner='tr'], [data-corner='br']) .dock {
+  right: calc(var(--right) + 52px);
+}
+#onvo-player :is(#thumbnail, #menuCover, #orbCover, #playingCover).no-cover {
+  object-fit: contain;
+  background: #232323;
+  padding: 5px;
+}
+
+/* Short words above the game. */
+#onvo-player :is(#toast, #hostNotice, #releaseNotice) {
+  position: absolute;
+  top: var(--rail);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(calc(100% - var(--left) - var(--right)), 430px);
+  color: var(--ink);
+  background: rgb(8 10 8 / 88%);
+  box-shadow: var(--rim), 0 6px 24px rgb(0 0 0 / 20%);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: onvo-drop 0.4s var(--smooth);
+}
+@keyframes onvo-drop {
+  from {
+    opacity: 0;
+    translate: -50% -10px;
+  }
+}
+#onvo-player #toast {
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: 10px 17px;
+  border-radius: 22px;
+}
+#onvo-player :is(#hostNotice, #releaseNotice) {
+  z-index: 80;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-radius: 26px;
+  padding: 7px 8px 7px 18px;
+}
+#onvo-player[dir='rtl'] :is(#hostNotice, #releaseNotice) {
+  padding: 7px 18px 7px 8px;
+}
+#onvo-player #hostNotice {
+  min-height: 44px;
+  pointer-events: none;
+}
+#onvo-player #hostNotice:has(#hostReturn[hidden]) {
+  padding-inline: 18px;
+}
+#onvo-player #releaseNotice {
+  z-index: 90;
+}
+#onvo-player #hostTime {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player :is(#hostNotice, #releaseNotice) button {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 14px;
+  flex: none;
+  pointer-events: auto;
+}
+#onvo-player :is(#hostReturn, #releaseNotice #reloadGame) {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+#onvo-player:has(#releaseNotice:not([hidden])) #hostNotice,
+#onvo-player:has(#panel:not([hidden])) #hostNotice:has(#hostReturn:not([hidden])) {
+  display: none;
+}
+
+/* The newest messages of the room, like the chat of a stream. */
+#onvo-player #floatingChat {
+  position: absolute;
+  bottom: max(calc(var(--safe-b) + 140px), 23%);
+  inset-inline-start: var(--left);
+  width: min(340px, 65vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+  overflow: hidden;
+}
+#onvo-player[dir='rtl'] #floatingChat {
+  inset-inline-start: var(--right);
+}
+#onvo-player:has(#panel:not([hidden])) #floatingChat {
+  visibility: hidden;
+}
+#onvo-player #floatingChat div {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 12px 6px 7px;
+  border-radius: 16px;
+  background: rgb(4 8 5 / 62%);
+  font-size: 14px;
+  line-height: 20px;
+  animation: onvo-message 6s ease both;
+}
+#onvo-player[dir='rtl'] #floatingChat div {
+  padding: 6px 7px 6px 12px;
+}
+#onvo-player #floatingChat .avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  flex: none;
+}
+#onvo-player #floatingChat .avatar svg {
+  width: 13px;
+  height: 13px;
+}
+#onvo-player #floatingChat span {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+#onvo-player #floatingChat bdi:first-child {
+  font-weight: 700;
+  color: var(--lime);
+  margin-inline-end: 3px;
+}
+@keyframes onvo-message {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  4%,
+  87% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A face, the flag of a guest or the mask of somebody who hides. */
+#onvo-player .avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: hsl(var(--tone, 90) 75% 86%);
+  background: hsl(var(--tone, 90) 28% 26%);
+}
+#onvo-player .avatar.guestFlag {
+  color: var(--secondary);
+  background: var(--surface);
+}
+#onvo-player .avatar .country-flag {
+  width: 52%;
+  height: 52%;
+}
+#onvo-player :is(.seatPicture, .profilePicture, .avatar) > img:not(.country-flag) {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}

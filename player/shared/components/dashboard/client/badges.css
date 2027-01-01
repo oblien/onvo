@@ -1,0 +1,81 @@
+.account-badges {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  vertical-align: middle;
+}
+.plan-badge {
+  --seal: light-dark(#076eca, #79beff);
+  --glyph: light-dark(white, #001c37);
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+}
+.plan-badge:is([data-tier='creator'],[data-tier='onvo'],[data-tier='play']) {
+  --seal: var(--onvo-action, #c1fb55);
+  --glyph: var(--onvo-action-text, #111609);
+}
+.plan-badge:is([data-tier='arcade'],[data-tier='crown']) {
+  --seal: light-dark(#a05900, #ffd167);
+  --glyph: light-dark(white, #361e00);
+}
+.plan-badge:is([data-tier='business'],[data-tier='crew']) {
+  --seal: light-dark(#d48a00, #ffc52e);
+  --glyph: light-dark(white, #361e00);
+}
+/* The logo of the business that somebody belongs to. It is as large as the badge before it. */
+.business-logo {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 26%;
+  box-shadow: inset 0 0 0 .5px light-dark(#0000001f, #ffffff26);
+  vertical-align: middle;
+}
+.business-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Match the adjacent name, including the larger public profile heading. */
+:is(.member-name h2, .guest-id h1) :is(.plan-badge, .verified, .business-logo) {
+  display: inline-flex;
+  flex: none;
+  width: clamp(20px, .84em, 30px);
+  height: clamp(20px, .84em, 30px);
+  translate: 0 .065em;
+}
+:is(.member-name h2, .guest-id h1) :is(.plan-badge, .verified) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:is(.user-identity, .post-person) strong :is(.plan-badge, .verified, .business-logo) {
+  display: inline-flex;
+  flex: none;
+  translate: 0 .055em;
+}
+.plan-badge .badge-seal {
+  fill: var(--seal);
+  stroke: none;
+}
+.plan-badge .badge-glyph {
+  fill: var(--glyph);
+  stroke: none;
+}
+.plan-badge svg {
+  width: 100%;
+  height: 100%;
+}
+/* The picture of a business is a square with round corners. Its address says so (docs/operations/BUSINESS-ACCOUNTS.md),
+   so every list, story and room has the right shape without knowing the account. */
+img[src*='#business'],
+img[src*='%23business'],
+:is(span, a, div, i, button):not(.skin-reply):has(> :is(img[src*='#business'], img[src*='%23business'])) {
+  border-radius: 26% !important;
+}

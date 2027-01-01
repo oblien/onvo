@@ -1,0 +1,113 @@
+.mail-message {
+  --indent: 41px;
+  --tools: 72px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-block-end: 14px;
+}
+.mail-message[data-continues] {
+  margin-block-end: 3px;
+}
+.mail-message[data-continued]:not(.mine) {
+  padding-inline-start: var(--indent);
+}
+.mail-message:last-child {
+  margin: 0;
+}
+.mail-message > .mail-stack {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+  align-items: flex-start;
+  max-width: min(calc(100% - var(--tools) - var(--indent)), 500px);
+}
+.mail-message.mine > .mail-stack,
+.mail-message[data-continued] > .mail-stack {
+  max-width: min(calc(100% - var(--tools)), 500px);
+}
+.mail-message.mine {
+  justify-content: flex-end;
+}
+.mail-message.mine > .mail-stack {
+  align-items: flex-end;
+}
+.mail-message .avatar {
+  width: 31px;
+  height: 31px;
+  margin-block-start: 4px;
+}
+.mail-message small {
+  font-size: var(--type-meta, 14px);
+  color: var(--dim);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.mail-message p {
+  background: var(--hover);
+  font: 500 var(--type-body, 16px)/1.42 Gellix, 'SF Arabic', sans-serif;
+  padding: 9px 15px;
+  border-radius: 20px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: pre-wrap;
+}
+.mail-message.mine p {
+  background: var(--accent);
+  color: var(--ink);
+}
+.mail-message[data-continued] p {
+  border-top-left-radius: var(--left-corner, 6px);
+  border-top-right-radius: var(--right-corner, 20px);
+}
+.mail-message[data-continues] p {
+  border-bottom-left-radius: var(--left-corner, 6px);
+  border-bottom-right-radius: var(--right-corner, 20px);
+}
+.mail-message.mine:dir(ltr),
+.mail-message:not(.mine):dir(rtl) {
+  --left-corner: 20px;
+  --right-corner: 6px;
+}
+.mail-message time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.mail-stamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--weak);
+  margin: 4px 5px 0;
+  line-height: 1.3;
+  font-size: var(--type-meta);
+  white-space: nowrap;
+}
+.mail-stamp[data-compact] {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.mail-editor .mail-compose {
+  height: auto;
+  min-height: 52px;
+  padding-block: 6px;
+  gap: 7px;
+}
+.mail-compose textarea {
+  line-height: 1.45;
+  min-width: 0;
+  flex: 1;
+  resize: none;
+  outline: 0;
+  max-height: min(120px, 20dvh);
+  overflow-y: auto;
+  font-size: var(--type-label, 15px);
+}

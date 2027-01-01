@@ -1,0 +1,6 @@
+/* The same opening, round. */
+.launchWindow { --w: min(64cqh, 78cqw); --ratio: 1; --round: 50%; }
+.launchLine rect { rx: 50%; ry: 50%; }
+@container launch (orientation: portrait) {
+  .launchWindow { --w: 80cqw; --ratio: 1; }
+}

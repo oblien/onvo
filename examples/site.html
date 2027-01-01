@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><title>Night Rally · Team room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:white;font:16px/1.5 system-ui}
+main{width:min(100%,560px);margin:10vh auto;padding:24px}header,.row,form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:36px;font-weight:600;letter-spacing:-.04em;margin:28px 0 10px}p,small{opacity:.74}
+button,input{font:inherit;border:0;border-radius:22px;padding:10px 19px;background:white;color:black}
+button{cursor:pointer;font-weight:500}button:hover{background:#deff55}button:disabled{opacity:.4}
+input{flex:1;min-width:0;background:#ffffff15;color:white}section,#games{margin-top:24px}.row{margin:14px 0}
+#messages{list-style:none;padding:0;max-height:30vh;overflow:auto;overflow-wrap:anywhere}
+#messages li{padding:10px 0}strong{color:#deff55}#info{min-height:1.5em}
+</style></head>
+<body><main>
+<header><strong>NIGHT RALLY</strong><small id="name"></small></header>
+<h1>Team room</h1>
+<p id="info" role="status">Getting ready…</p>
+<div id="lobby"><div class="row"><button id="create" disabled>Start room</button><button id="refresh" disabled>Refresh rooms</button></div><div id="games"></div></div>
+<section id="room" hidden>
+<div class="row"><span id="score"></span><button id="point">Add point</button><button id="leave">Leave</button></div>
+<ul id="messages" aria-live="polite"></ul>
+<form id="send"><input aria-label="Message" maxlength="160" placeholder="Send a message" required><button>Send</button></form>
+</section>
+</main><script type="module">
+import { createClient } from '/sdk.js';
+const el = id => document.getElementById(id);
+const show = text => el('info').textContent = text;
+const run = fn => async () => { try { await fn(); } catch(e) { show(e.code || 'Please try again.'); } };
+const label = (state, id) => state.members.find(m => m.id === id)?.guestName || 'Player';
+let client, room;
+async function refresh() {
+  const available = await client.rooms.list();
+  el('games').replaceChildren();
+  show(available.length ? 'Join a team or start a room.' : 'Start a room and open another tab to join.');
+  for (const game of available) {
+    const row = document.createElement('div'), button = document.createElement('button');
+    row.className = 'row';
+    button.textContent = 'Join';
+    button.onclick = run(async () => mount(await client.rooms.join(game.id)));
+    row.append(game.name, button);
+    el('games').append(row);
+  }
+}
+function mount(next) {
+  room = next;
+  el('lobby').hidden = true;
+  el('room').hidden = false;
+  el('messages').replaceChildren();
+  function draw() {
+    const s = next.getSnapshot();
+    if (s.status === 'closed') {
+      el('lobby').hidden = false;
+      el('room').hidden = true;
+      room = null;
+      return run(refresh)();
+    }
+    const host = s.selfId === s.hostId;
+    show(s.members.map(m => m.guestName).join(' · '));
+    el('score').textContent = 'Score ' + (s.state?.score ?? 0);
+    el('point').hidden = !host;
+    el('leave').textContent = host ? 'End room' : 'Leave';
+    el('leave').onclick = run(() => host ? next.end() : next.leave());
+  }
+  next.subscribe(draw);
+  next.onChat(m => {
+    const li = document.createElement('li');
+    li.textContent = label(next.getSnapshot(), m.from) + ' · ' + m.text;
+    el('messages').append(li);
+    if (el('messages').children.length > 100) el('messages').firstChild.remove();
+    li.scrollIntoView({block:'nearest'});
+  });
+  draw();
+}
+el('send').onsubmit = event => {
+  event.preventDefault();
+  const input = el('send').querySelector('input');
+  run(async () => { await room.chat(input.value); input.value = ''; })();
+};
+el('point').onclick = run(() => {
+  const current = room.getSnapshot();
+  return room.setState({ score: (current.state?.score ?? 0) + 1 }, current.version);
+});
+await run(async () => {
+  const response = await fetch('/session', { method:'POST' });
+  if (!response.ok) throw Error();
+  const { endpoint, gameId, token, name } = await response.json();
+  el('name').textContent = name;
+  client = createClient({ endpoint, gameId, getToken: () => token });
+  el('create').onclick = run(async () => mount(await client.rooms.create({ name: name + ' · Rally', capacity: 4 })));
+  el('refresh').onclick = run(refresh);
+  el('create').disabled = el('refresh').disabled = false;
+  await refresh();
+})();
+</script></body></html>

@@ -1,0 +1,377 @@
+/* Form backing fields never open a browser picker, including on touch. */
+select[data-choice-value] {
+  display: none !important;
+}
+button.onvo-choice,
+#onvo-player button.onvo-choice {
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  border: 0;
+  background: var(--plane, var(--dash-plane, var(--surface, #ffffff10)));
+  border-radius: 13px;
+  min-height: 44px;
+  padding: 10px 14px;
+  max-width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+/* Keep server-rendered filter labels visible until syncChoice runs. */
+button.onvo-choice[data-initial-label]:empty::before {
+  content: attr(data-initial-label);
+  white-space: nowrap;
+}
+button.onvo-choice[hidden] {
+  display: none !important;
+}
+button.onvo-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.onvo-choice:focus-visible {
+  outline: 2px solid var(--hint, #c1fb55);
+  outline-offset: 2px;
+}
+button.onvo-choice::after {
+  content: '';
+  background: currentColor;
+  mask: var(--choice-down) center / contain no-repeat;
+  width: 16px;
+  height: 16px;
+  opacity: 0.72;
+  flex: none;
+  transition: transform 0.16s ease;
+}
+button.onvo-choice[aria-expanded='true']::after {
+  transform: rotate(180deg);
+}
+button.onvo-choice > .choice-value {
+  flex: 1;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+}
+:where(.select, .audience-select) button.onvo-choice {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  min-height: 0;
+  gap: 5px;
+  font: inherit;
+}
+:is(.select, .audience-select, .share-field):has(> svg:last-child) button.onvo-choice::after,
+.share-field button.onvo-choice::after {
+  display: none;
+}
+#modal .field button.onvo-choice {
+  width: 100%;
+  line-height: 1.45;
+}
+#onvo-player button.onvo-choice {
+  background: var(--surface);
+  width: 100%;
+  border-radius: 14px;
+}
+#onvo-player #graphicsFields button.onvo-choice {
+  width: auto;
+  max-width: 56%;
+}
+#onvo-player .channelRow button.onvo-choice {
+  width: auto;
+  min-width: 0;
+}
+/* Keep the list inside the current dialog's focus boundary. Popover moves
+   its paint to the top layer, clear of clipped cards and transformed sheets. */
+div.onvo-choice-layer,
+#modal div.onvo-choice-layer,
+#onvo-player div.onvo-choice-layer {
+  --pick-bg: #191919;
+  --pick-ink: #fff;
+  --pick-tint: var(--onvo-action, #c1fb55);
+  --pick-hover: #ffffff0d;
+  --pick-selected: color-mix(in srgb, var(--pick-tint) 8%, transparent);
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  pointer-events: auto;
+  color: var(--pick-ink);
+  z-index: 2147483645;
+  border: 0;
+  text-align: start;
+  font-size: var(--type-label, 15px);
+  line-height: 1.35;
+  font-weight: 500;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+div.onvo-choice-layer[data-theme='light'] {
+  --pick-bg: var(--onvo-page, #fff);
+  --pick-ink: var(--onvo-title, #0c0d0a);
+  --pick-hover: var(--onvo-hover, #00000008);
+  --pick-selected: var(--onvo-selected, #c1fb552e);
+  --pick-tint: var(--onvo-action, #c1fb55);
+  color-scheme: light;
+}
+.onvo-choice-layer * {
+  box-sizing: border-box;
+}
+.onvo-choice-layer .choice-panel {
+  background: var(--pick-bg);
+  color: var(--pick-ink);
+  box-shadow:
+    0 12px 64px #0005,
+    0 3px 14px #0002;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  padding: 6px;
+  width: max-content;
+  max-width: min(420px, calc(100% - 24px));
+  overflow: hidden;
+  max-height: min(380px, 65dvh);
+  animation: onvo-pick-in 0.15s ease-out;
+}
+.choice-panel .choice-items {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+.choice-panel .choice-group {
+  padding: 10px 13px 4px;
+  font-size: var(--type-meta, 14px);
+  opacity: .7;
+}
+.choice-panel .choice-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  min-height: 43px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.choice-panel .choice-item bdi {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.choice-panel .choice-item img:not(.country-flag) {
+  width: 48px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+img.country-flag {
+  display: inline-block;
+  vertical-align: -0.18em;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+.choice-value > .country-flag,
+.country-flag + .country-flag {
+  margin-inline-end: 8px;
+}
+.choice-panel .choice-item[aria-disabled='true'] {
+  opacity: 0.42;
+  cursor: default;
+}
+.choice-panel .choice-item[data-current] {
+  background: var(--pick-hover);
+}
+.choice-panel .choice-item[aria-selected='true'] {
+  color: light-dark(var(--pick-ink), var(--pick-tint));
+  background: var(--pick-selected);
+  font-weight: 600;
+}
+.choice-panel .choice-item[aria-selected='true']::after {
+  content: '';
+  width: 19px;
+  height: 19px;
+  flex: none;
+  background: var(--pick-tint);
+  mask: var(--choice-check) center / contain no-repeat;
+  margin-inline-end: 4px;
+}
+@media (hover: hover) {
+  .choice-panel .choice-item:hover:not([aria-disabled='true'], [aria-selected='true']) {
+    background: var(--pick-hover);
+  }
+}
+div.onvo-choice-layer[data-layout='sheet']::backdrop {
+  background: #0009;
+  backdrop-filter: blur(5px);
+}
+.onvo-choice-layer[data-layout='sheet'] .choice-panel {
+  width: 100%;
+  max-width: none;
+  max-height: min(80dvh, 620px);
+  bottom: 0;
+  inset-inline: 0;
+  border-radius: 26px 26px 0 0;
+  padding: 10px 12px max(env(safe-area-inset-bottom), 14px);
+  animation: onvo-sheet-up 0.21s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.choice-panel .choice-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 600;
+  gap: 12px;
+  padding: 4px 5px 12px 12px;
+}
+.choice-panel .choice-title span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.onvo-choice-layer .choice-panel .choice-dismiss,
+#onvo-player .choice-panel .choice-dismiss {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 38px;
+  height: 38px;
+  width: 38px;
+  flex: none;
+  cursor: pointer;
+  color: inherit;
+  background: var(--pick-hover);
+  border: none;
+  border-radius: 50%;
+}
+.choice-panel .choice-dismiss::after {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  mask: var(--choice-close) center / contain no-repeat;
+}
+.onvo-choice-layer[data-layout='sheet'] .choice-item {
+  min-height: 52px;
+  font-size: var(--type-body, 16px);
+  padding: 12px 15px;
+}
+@keyframes onvo-pick-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.99);
+  }
+}
+@keyframes onvo-sheet-up {
+  from {
+    opacity: 0.65;
+    transform: translateY(35%);
+  }
+}
+/* Native semantics, fully drawn checkmarks. Each label remains a hit target. */
+:root body input:is([type='checkbox'], [type='radio']),
+#modal input:is([type='checkbox'], [type='radio']) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  flex: none;
+  box-sizing: border-box;
+  width: 19px !important;
+  height: 19px !important;
+  min-height: 19px !important;
+  min-width: 19px;
+  padding: 0 !important;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, currentColor 32%, transparent) !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: inherit;
+  position: relative;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
+}
+:root body input[type='radio'],
+#modal input[type='radio'] {
+  border-radius: 50% !important;
+}
+:root body input:is([type='checkbox'], [type='radio']):checked,
+#modal input:is([type='checkbox'], [type='radio']):checked {
+  border-color: transparent !important;
+  background: var(--accent, #c1fb55) !important;
+  color: #0a1202;
+}
+:root body input[type='checkbox']:checked::after,
+#modal input[type='checkbox']:checked::after {
+  content: '';
+  position: static;
+  display: block;
+  background: var(--pick-tint);
+  mask: var(--choice-check) center / contain no-repeat;
+  box-shadow: none;
+  width: 17px;
+  height: 17px;
+  border: none;
+  border-radius: 0;
+}
+:root body input[type='radio']:checked::after,
+#modal input[type='radio']:checked::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+:root body input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline: 2px solid var(--hint, #c1fb55);
+  outline-offset: 3px;
+}
+:root body input:is([type='checkbox'], [type='radio']):disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onvo-choice-layer .choice-panel,
+  button.onvo-choice::after {
+    animation: none !important;
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  :root body input:is([type='checkbox'], [type='radio']) {
+    forced-color-adjust: none;
+    color: CanvasText;
+    border-color: CanvasText !important;
+  }
+  :root body input:is([type='checkbox'], [type='radio']):checked {
+    background: Highlight !important;
+    color: HighlightText;
+  }
+}

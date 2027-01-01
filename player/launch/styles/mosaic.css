@@ -1,0 +1,8 @@
+/* The picture comes out tile by tile. The tiles are plain, there is only one picture. */
+.launchTiles { position: absolute; inset: 0; display: grid; grid-template: repeat(6, 1fr) / repeat(10, 1fr); }
+.launchTiles i { background: #0c0e0b; scale: clamp(0, (var(--t) - var(--load)) * 16, 1.03); border-radius: calc(16px * clamp(0, 1 - (var(--t) - var(--load)) * 12, 1)); transition: scale .55s var(--smooth); }
+.launchShade { background: linear-gradient(transparent 38%, #000000d1 88%); }
+@container launch (orientation: portrait) {
+  .launchTiles { grid-template: repeat(10, 1fr) / repeat(6, 1fr); }
+  #loadGame { font-size: clamp(22px, min(13cqw, var(--fit)), 92px); }
+}

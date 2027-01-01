@@ -1,0 +1,21 @@
+/* A deck of the game's pictures. One after the other is dealt. */
+.launchDeck { --w: min(33cqw, 47cqh); position: absolute; left: 50%; top: 43%; width: var(--w); aspect-ratio: .78; translate: -50% -50%; animation: onvo-open .9s var(--smooth) both; }
+@keyframes onvo-open { from { opacity: 0; transform: translateY(60px) rotate(-8deg); } }
+.launchDeck > div {
+  --under: max(0, var(--at));
+  --gone: max(0, -1 * var(--at));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: calc(9 - var(--at));
+  border-radius: clamp(24px, 2.6cqw, 40px);
+  background: #2a2e27;
+  box-shadow: 0 24px 60px #0007;
+  transform: translate(calc(var(--under) * 13% + var(--gone) * 150%), calc(var(--under) * -1.5% - var(--gone) * 14%)) rotate(calc(var(--under) * 5deg - 5deg + var(--gone) * 24deg)) scale(calc(1 - .05 * var(--under)));
+  opacity: calc(1 - var(--gone));
+  transition: transform .8s var(--smooth), opacity .5s .15s ease;
+}
+@container launch (orientation: portrait) {
+  .launchDeck { --w: 60cqw; }
+  #loadGame { font-size: clamp(22px, min(13cqw, var(--fit)), 92px); }
+}

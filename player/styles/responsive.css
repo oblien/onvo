@@ -1,0 +1,87 @@
+@media (hover: hover) {
+  #onvo-player #bar button:not(#invite):enabled:hover,
+  #onvo-player #panel button:not(.primary, .danger, [role='tab'], [role='radio'], .seatChoices button, .avatar):enabled:hover,
+  #onvo-player #panel summary:hover,
+  #onvo-player :is(.surface, #graphicsFields, .roomToggles) > label:hover {
+    background-color: var(--surface);
+  }
+  #onvo-player #panel :is(.icon, #leave, #playModes button, #chatTargets [aria-selected='false'], .memberActions button, .freeSeat):not(.primary, .danger):enabled:hover {
+    background-color: var(--hover);
+  }
+  #onvo-player .danger:enabled:hover {
+    background-color: rgb(255 78 77 / 24%);
+  }
+  #onvo-player .primary:enabled:hover,
+  #onvo-player #invite:hover i,
+  #onvo-player #bar #voice[data-state='live']:enabled:hover .voice-waves {
+    background-color: #cdfc77;
+  }
+}
+@media (max-width: 699px) {
+  /* The cover says which game it is. The rest of the line belongs to the game. */
+  #onvo-player #identity span {
+    display: none;
+  }
+}
+@media (max-width: 680px), (max-height: 520px) {
+  #onvo-player {
+    --gutter: 10px;
+  }
+}
+@media (max-width: 680px) {
+  #onvo-player #floatingChat {
+    bottom: max(calc(var(--safe-b) + 198px), 28%);
+    width: 74vw;
+  }
+}
+@media (max-width: 365px) {
+  #onvo-player {
+    --gutter: 6px;
+    --slot: 38px;
+  }
+  #onvo-player #panel {
+    --page: 12px;
+  }
+  #onvo-player #accessTiles button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+/* A phone on its side, or with its keyboard open. */
+#onvo-player[data-short='true'] #panel :is(#presence, #gameActivity) {
+  display: none;
+}
+#onvo-player[data-short='true'] .top {
+  padding-top: 10px;
+}
+#onvo-player[data-short='true'] #menuCover {
+  height: 32px;
+  width: 32px;
+  border-radius: 9px;
+}
+#onvo-player[data-short='true'] nav {
+  margin-top: 8px;
+}
+#onvo-player[data-short='true'] #roomPane,
+#onvo-player[data-short='true'] #optionsPane {
+  padding-top: 10px;
+}
+#onvo-player[data-short='true'] #floatingChat {
+  bottom: 42%;
+  max-height: 70px;
+  justify-content: flex-end;
+}
+#onvo-player[data-short='true'] #floatingChat div {
+  flex: none;
+}
+#onvo-player[data-short='true'] #floatingChat span {
+  -webkit-line-clamp: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #onvo-player *,
+  #onvo-player ::before,
+  #onvo-player ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

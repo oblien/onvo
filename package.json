@@ -1,0 +1,118 @@
+{
+  "name": "onvo",
+  "version": "0.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "ONVO hosted games, discovery and white-label multiplayer for browsers and Node.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oblien/onvo.git"
+  },
+  "bin": {
+    "onvo-rooms": "./server/cli.mjs"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist/{index,http,oblien,game,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
+    "dist/browser.js",
+    "server/cli.mjs",
+    "dist/server.js",
+    "dist/server.d.ts",
+    "dist/server-licenses.txt",
+    "dist/player.js",
+    "dist/player.d.ts",
+    "dist/player-host.js",
+    "dist/launch.js",
+    "dist/launch.d.ts",
+    "dist/social.js",
+    "dist/logo.svg",
+    "preview.mjs",
+    "preview.d.mts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./oblien": {
+      "types": "./dist/oblien.d.ts",
+      "node": "./dist/oblien.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "node": "./dist/server.js"
+    },
+    "./countries": {
+      "types": "./dist/countries.d.ts",
+      "import": "./dist/countries.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./game": {
+      "types": "./dist/game.d.ts",
+      "import": "./dist/game.js"
+    },
+    "./preview": {
+      "types": "./preview.d.mts",
+      "import": "./preview.mjs"
+    },
+    "./player": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js"
+    },
+    "./launch": {
+      "types": "./dist/launch.d.ts",
+      "import": "./dist/launch.js"
+    },
+    "./limits": {
+      "types": "./dist/limits.d.ts",
+      "import": "./dist/limits.js"
+    },
+    "./upload": {
+      "types": "./dist/upload.d.ts",
+      "import": "./dist/upload.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build-assets.mjs",
+    "check": "tsc -p tsconfig.check.json",
+    "test": "npm run build && npm run check && node --import tsx --test test/*.test.ts",
+    "test:site": "node examples/test-site.mjs",
+    "prepack": "npm run build",
+    "publish": "node publish.mjs",
+    "publish:dry": "node publish.mjs --dry-run",
+    "demo": "npm run build && node examples/site.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.13",
+    "@sinclair/typebox": "0.34.52",
+    "@types/node": "^22.19.19",
+    "@types/react": "^19.0.0",
+    "@types/ws": "8.18.2",
+    "esbuild": "^0.28.2",
+    "hono": "4.13.27",
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.21.0",
+    "playwright": "1.63.0",
+    "react": "^19.0.0",
+    "tsx": "^4.22.3",
+    "typescript": "5.9.3",
+    "ws": "8.23.4",
+    "@zip.js/zip.js": "2.28.1",
+    "@noble/hashes": "1.8.0",
+    "oblien": "6.0.0"
+  }
+}

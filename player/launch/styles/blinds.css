@@ -1,0 +1,7 @@
+/* Seven strips of the picture slide until they fit together. */
+.launchBlinds > div { position: absolute; inset: 0 auto 0 calc(var(--i) * 100% / 7); width: calc(100% / 7 + .5px); overflow: hidden; translate: 0 calc((1 - var(--load)) * var(--way) * (26% + var(--i) * 4%)); scale: calc(.9 + .1 * var(--load)) 1; border-radius: calc(26px * (1 - var(--load))); transition: translate .9s var(--smooth), scale .9s var(--smooth); animation: onvo-in .7s calc(var(--i) * .05s) ease both; }
+.launchBlinds .launchArt { left: calc(var(--i) * -100%); width: 700%; }
+.launchShade { background: linear-gradient(#0000003d, transparent 30%, transparent 42%, #000000d1 90%); }
+@container launch (orientation: portrait) {
+  #loadGame { font-size: clamp(22px, min(13cqw, var(--fit)), 92px); }
+}

@@ -1,0 +1,58 @@
+import { execFileSync } from 'node:child_process';
+import { copyFile, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { build } from 'esbuild';
+import { browserBundle, src } from './bundles.mjs';
+
+// Build the server as an isolated Node entry. The browser and React SDKs never
+// load the server, and an offline install needs no workspace or peer dependencies.
+async function buildServer() {
+  const result = await build({
+    entryPoints: [src('server/index.ts')], outfile: src('dist/server.js'),
+    bundle: true, minify: true, platform: 'node', target: 'node22', format: 'esm', metafile: true,
+    banner: { js: "import {createRequire as nodeRequire} from 'node:module';const require=nodeRequire(import.meta.url);" },
+    define: { 'process.env.ONVO_CHECKPOINT_TOKEN': 'undefined', 'process.env.ONVO_ROOM_RATES': 'undefined' },
+    // Resolve shared engine imports against the SDK lock even when the API
+    // workspace has its own node_modules with a different version.
+    absWorkingDir: src('.'),
+    alias: { hono: 'hono', ws: 'ws', '@sinclair/typebox': '@sinclair/typebox' },
+    external: ['bufferutil', 'utf-8-validate'],
+  });
+  const deps = new Set(Object.keys(result.metafile.inputs)
+    .map(path => /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(path)?.[1]).filter(Boolean));
+  const require = createRequire(import.meta.url);
+  const notices = [];
+  for (const dep of [...deps].sort()) {
+    let dir = dirname(require.resolve(dep));
+    while (!dir.endsWith('/' + dep)) {
+      if (dirname(dir) === dir) throw new Error('Missing license for ' + dep);
+      dir = dirname(dir);
+    }
+    const license = await readFile(join(dir, dep === '@sinclair/typebox' ? 'license' : 'LICENSE'), 'utf8');
+    notices.push(dep + '\n' + license);
+  }
+  await writeFile(src('dist/server-licenses.txt'), notices.join('\n'));
+}
+
+await Promise.all([
+  buildServer(),
+  copyFile(src('server/api.d.ts'), src('dist/server.d.ts')),
+  // Keep the creator-only archive writer out of the platform module until staging.
+  build(browserBundle('src/upload.ts', 'dist/upload.js')),
+  build(browserBundle('src/index.ts', 'dist/browser.js')),
+  build(browserBundle('player/index.js', 'dist/player.js')),
+  build(browserBundle('player/entry.js', 'dist/player-host.js', 'iife')),
+  build(browserBundle('player/launch/index.js', 'dist/launch.js')),
+  copyFile(src('player/index.d.ts'), src('dist/player.d.ts')),
+  copyFile(src('player/launch/index.d.ts'), src('dist/launch.d.ts')),
+  copyFile(src('player/shared/public/logo.svg'), src('dist/logo.svg')),
+  build(browserBundle('player/profiles.js','dist/social.js')),
+  build(browserBundle('player/livekit.js', 'dist/livekit.js')),
+]);
+// Use npm's publish allowlist so the offline starter gets the same public SDK.
+// The tarball stays outside that allowlist and contains no workspace credentials.
+const [{ filename }] = JSON.parse(execFileSync('npm', [
+  'pack', '--workspaces=false', '--ignore-scripts', '--json', '--pack-destination', 'dist',
+], { cwd: src('.'), encoding: 'utf8' }));
+await rename(src('dist/' + filename), src('dist/onvo-sdk.tgz'));

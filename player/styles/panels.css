@@ -1,0 +1,1193 @@
+/* The panel is glass at every height, with the game behind it. The game rests while it is open. */
+#onvo-player #scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 18%);
+  touch-action: none;
+  transition: opacity 0.3s ease, display 0.3s allow-discrete;
+}
+#onvo-player #scrim[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+#onvo-player #panel {
+  --page: 16px;
+  position: absolute;
+  isolation: isolate;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(36px) saturate(170%);
+  backdrop-filter: blur(36px) saturate(170%);
+  box-shadow: var(--rim), 0 20px 60px rgb(0 0 0 / 30%);
+  transition:
+    opacity 0.3s ease,
+    translate 0.42s var(--smooth),
+    height 0.42s var(--smooth),
+    display 0.42s allow-discrete;
+}
+#onvo-player #panel[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+#onvo-player[data-sheet='false'] #panel {
+  top: calc(var(--visible-top, 0px) + var(--top));
+  right: var(--right);
+  width: min(402px, calc(100vw - var(--left) - var(--right)));
+  height: min(716px, calc(var(--visible-height, 100dvh) - var(--top) - var(--bottom)));
+  border-radius: 28px;
+}
+#onvo-player[data-sheet='false'][dir='rtl'] #panel {
+  right: auto;
+  left: var(--left);
+}
+#onvo-player[data-sheet='false'] #panel[hidden] {
+  translate: 28px 0;
+}
+#onvo-player[data-sheet='false'][dir='rtl'] #panel[hidden] {
+  translate: -28px 0;
+}
+#onvo-player[data-sheet='true'] #scrim {
+  background: rgb(0 0 0 / 34%);
+}
+#onvo-player[data-sheet='true'] #panel {
+  --tall: calc(var(--visible-height, 100dvh) - max(12px, var(--safe-t)));
+  bottom: max(0px, calc(100dvh - var(--visible-top, 0px) - var(--visible-height, 100dvh)));
+  inset-inline: 0;
+  width: 100%;
+  height: var(--tall);
+  max-height: var(--tall);
+  border-radius: 30px 30px 0 0;
+  /* Where it is glued to the edge of the window it needs no rim. */
+  box-shadow: inset 0 0.75px 0 rgb(255 255 255 / 20%), 0 -10px 50px rgb(0 0 0 / 22%);
+}
+#onvo-player[data-sheet='true'] #panel[data-detent='half'] {
+  height: calc(var(--tall) * 0.54);
+}
+#onvo-player[data-sheet='true'] #panel[data-detent='offer'] {
+  height: calc(var(--tall) * 0.72);
+}
+#onvo-player[data-sheet='true'] #panel[hidden] {
+  opacity: 1;
+  translate: 0 100% !important;
+}
+#onvo-player #panel[data-dragging] {
+  transition: none;
+}
+@starting-style {
+  #onvo-player #scrim:not([hidden]),
+  #onvo-player[data-sheet='false'] #panel:not([hidden]) {
+    opacity: 0;
+  }
+  #onvo-player[data-sheet='false'] #panel:not([hidden]) {
+    translate: 28px 0;
+  }
+  #onvo-player[data-sheet='false'][dir='rtl'] #panel:not([hidden]) {
+    translate: -28px 0;
+  }
+  #onvo-player[data-sheet='true'] #panel:not([hidden]) {
+    translate: 0 100%;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  #onvo-player {
+    --glass: rgb(19 19 19 / 95%);
+  }
+}
+
+/* The colors of the game fall onto the glass, so that it belongs to this game. */
+#onvo-player #posterTint,
+#onvo-player #roomBanner {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+/* A few pixels of its art, drawn large. That is soft without a filter. */
+#onvo-player #posterTint {
+  height: 220px;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 12%, transparent);
+}
+#onvo-player #panel:not(.entryCard) #roomBanner {
+  visibility: hidden;
+}
+
+#onvo-player #grip {
+  display: none;
+}
+#onvo-player[data-sheet='true'] #grip {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  height: 16px;
+  padding-top: 6px;
+  touch-action: none;
+  cursor: grab;
+}
+#onvo-player #grip i {
+  background: rgb(255 255 255 / 36%);
+  border-radius: 20px;
+  width: 38px;
+  height: 5px;
+}
+#onvo-player .row,
+#onvo-player #compose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#onvo-player .top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 16px var(--page) 0;
+}
+#onvo-player[data-sheet='true'] .top {
+  padding-top: 8px;
+  touch-action: none;
+}
+#onvo-player .top div {
+  flex: 1;
+  min-width: 0;
+}
+#onvo-player #menuCover {
+  width: 44px;
+  height: 44px;
+  border-radius: 12.5px;
+}
+#onvo-player #menuTitle {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#onvo-player[dir='rtl'] :is(#menuTitle, #inviteName) {
+  text-align: right;
+}
+#onvo-player .top small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+/* One line: how many play this game, or that the room is connected. */
+#onvo-player #presence[data-solo='true']:has(+ #gameActivity:not([hidden])),
+#onvo-player #presence[data-solo='false'] + #gameActivity {
+  display: none;
+}
+#onvo-player #resume {
+  width: 40px;
+  min-height: 40px;
+}
+#onvo-player nav {
+  position: relative;
+  display: flex;
+  flex: none;
+  margin: 14px var(--page) 0;
+  padding: 3px;
+  border-radius: 100px;
+  background: rgb(120 120 128 / 26%);
+}
+#onvo-player nav::before {
+  content: '';
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: calc(3px + (100% - 6px) / 3 * var(--tab, 0));
+  width: calc((100% - 6px) / 3);
+  border-radius: 100px;
+  background: rgb(255 255 255 / 24%);
+  transition: inset-inline-start 0.34s var(--smooth);
+}
+#onvo-player nav button {
+  position: relative;
+  flex: 1 1 0;
+  gap: 0;
+  font-size: 15px;
+  padding: 0 5px;
+  background: transparent;
+  min-height: 34px;
+}
+#onvo-player nav b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+#onvo-player nav b::before {
+  content: ' · ';
+}
+#onvo-player :is(p, h2, h3) {
+  margin: 0;
+}
+#onvo-player :is(p, small) {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--secondary);
+  font-weight: 450;
+}
+#onvo-player h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#onvo-player h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+#onvo-player[dir='rtl'] h2 {
+  letter-spacing: normal;
+}
+#onvo-player section {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 16%) transparent;
+  padding: 14px var(--page) max(20px, var(--safe-b));
+}
+#onvo-player :is(#createForm, #admission, #roster, #optionsPane, .empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#onvo-player :is(#createForm, #admission, #roster, #optionsPane) > * {
+  flex: none;
+}
+#onvo-player :is(#error, #voiceHint) {
+  display: block;
+  color: #ff9d9c;
+  background: var(--danger-soft);
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+#onvo-player #error {
+  flex: none;
+  margin: 12px var(--page) 0;
+}
+
+/* Cards of rows. */
+#onvo-player .surface {
+  border-radius: 24px;
+  background: var(--card);
+  overflow: hidden;
+  padding-block: 6px;
+}
+/* A card that is one row reacts as a whole. */
+#onvo-player .surface:has(> button:only-child) {
+  padding-block: 0;
+}
+#onvo-player .surface > button:only-child {
+  min-height: 56px;
+}
+#onvo-player .surface > h3 {
+  padding: 8px 16px 4px;
+}
+#onvo-player :is(.surface, #policies, #graphicsFields, #roomSetup, #channelSettings, #banList, .roomToggles) > :is(button, label, summary) {
+  background: transparent;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 16px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+#onvo-player .surface > button.warn {
+  color: var(--danger);
+}
+#onvo-player :is(.surface, #policies, #graphicsFields, #roomSetup, #channelSettings, #banList, .roomToggles) > :is(button, label, summary) > span {
+  flex: 1;
+  min-width: 0;
+}
+#onvo-player :is(.surface, #policies, #roomSetup, #channelSettings, #banList) > :is(button, label, summary) > i:last-child:not(:first-child) {
+  color: var(--tertiary);
+}
+#onvo-player :is(.surface, #policies) i[data-icon='next'] svg {
+  width: 15px;
+  height: 15px;
+}
+#onvo-player[dir='rtl'] i:is([data-icon='next'], [data-icon='leave']) svg {
+  transform: scaleX(-1);
+}
+#onvo-player :is(.surface, #policies) > button:focus-visible,
+#onvo-player summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: 16px;
+}
+#onvo-player :is(.surface, #policies) > button:active {
+  scale: 1;
+  background: var(--surface);
+}
+#onvo-player .rowText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  text-align: start;
+}
+#onvo-player .rowText > :is(b, bdi) {
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#onvo-player .rowText > small {
+  overflow-wrap: anywhere;
+}
+#onvo-player #resetBox:has(#reset[hidden]) {
+  display: none;
+}
+
+/* The switch of the app: a lemon track with an ink knob. */
+#onvo-player input[type='checkbox'],
+#onvo-player .switch::after {
+  content: '';
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: block;
+  flex: none;
+  position: static;
+  width: 46px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  min-width: 46px !important;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 100px !important;
+  background: rgb(255 255 255 / 22%) radial-gradient(circle, #fff 10.5px, transparent 11.2px) 0 50% / 28px 28px no-repeat !important;
+  cursor: pointer;
+  transition: background 0.28s var(--smooth) !important;
+}
+#onvo-player input[type='checkbox']:checked,
+#onvo-player .switch:is([aria-checked='true'], [aria-pressed='true'])::after {
+  background: var(--lime) radial-gradient(circle, var(--on-lime) 10.5px, transparent 11.2px) 100% 50% / 28px 28px no-repeat !important;
+}
+#onvo-player input[type='checkbox']::after {
+  display: none !important;
+}
+#onvo-player[dir='rtl'] :is(input[type='checkbox'], .switch::after) {
+  background-position-x: 100% !important;
+}
+#onvo-player[dir='rtl'] input[type='checkbox']:checked,
+#onvo-player[dir='rtl'] .switch:is([aria-checked='true'], [aria-pressed='true'])::after {
+  background-position-x: 0 !important;
+}
+
+/* A new room. */
+#onvo-player #accessRow {
+  display: grid;
+  gap: 8px;
+}
+#onvo-player :is(#accessLabel, #guestSeat label, .fields label > span) {
+  font-size: 14px;
+  font-weight: 600;
+}
+#onvo-player #accessTiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#onvo-player :is(#accessTiles, .seatChoices) button {
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  transition: box-shadow 0.2s ease, scale 0.28s var(--snappy);
+}
+#onvo-player #accessTiles button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 78px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: start;
+}
+/* The chosen one wears the lemon ring. */
+#onvo-player :is(#accessTiles [aria-checked='true'], .seatChoices [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+#onvo-player .setupFields {
+  display: grid;
+  gap: 14px;
+  padding-block: 4px 6px;
+}
+#onvo-player .setupFields > :not(#startCountries) {
+  margin-inline: 16px;
+}
+#onvo-player .fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 92px;
+}
+#onvo-player .fields label {
+  display: grid;
+  gap: 7px;
+}
+#onvo-player #code:placeholder-shown {
+  direction: inherit;
+}
+#onvo-player :is(#create, #configureRoom) {
+  min-height: 50px;
+  font-size: 17px;
+}
+#onvo-player #configureRoom {
+  width: 50px;
+}
+#onvo-player :is(.createActions, #playModes) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#onvo-player .createActions #create,
+#onvo-player #playModes button {
+  flex: 1;
+}
+/* The form is longer than the sheet, and most people change nothing in it. */
+#onvo-player .createActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+/* What scrolls below it fades out before the button. */
+#onvo-player [data-floating] .createActions::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -22px calc(var(--page) * -1) -20px;
+  background: linear-gradient(transparent, rgb(22 23 20 / 92%) 62%);
+  pointer-events: none;
+}
+#onvo-player #create[aria-busy='true']::after {
+  content: '';
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: onvo-spin 0.7s linear infinite;
+}
+@keyframes onvo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#onvo-player summary {
+  list-style: none;
+}
+#onvo-player summary::-webkit-details-marker {
+  display: none;
+}
+#onvo-player summary i[data-icon='down'] svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.28s var(--smooth);
+}
+#onvo-player details[open] > summary i[data-icon='down'] svg {
+  transform: rotate(180deg);
+}
+#onvo-player .roomToggles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#onvo-player #createEnd {
+  height: 1px;
+  margin-top: -17px;
+  pointer-events: none;
+}
+#onvo-player #discover {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+#onvo-player #refresh svg {
+  width: 17px;
+}
+#onvo-player #rooms:not(:has(button)) {
+  padding: 16px;
+  color: var(--secondary);
+}
+#onvo-player #rooms > button {
+  min-height: 60px;
+}
+#onvo-player #rooms > button > .rowText {
+  display: grid;
+}
+#onvo-player #rooms .roomCount {
+  flex: none;
+  color: var(--lime);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player .empty-list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+}
+#onvo-player #waiting,
+#onvo-player #invitation {
+  background: var(--card);
+  padding: 16px;
+  border-radius: 24px;
+  display: grid;
+  gap: 10px;
+}
+#onvo-player .facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player .facts > span {
+  overflow-wrap: anywhere;
+}
+#onvo-player .facts > span + span::before {
+  content: '·';
+  margin-inline: 5px;
+}
+
+/* The room: its seats, and the way to fill them. */
+#onvo-player #roomCard {
+  padding: 16px;
+}
+#onvo-player #roomCard > * + * {
+  margin-top: 4px;
+}
+#onvo-player .room-heading {
+  align-items: baseline;
+}
+#onvo-player #occupancy {
+  flex: none;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#onvo-player #roomLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondary);
+}
+#onvo-player #roomLine svg {
+  width: 15px;
+  height: 15px;
+}
+#onvo-player #roomLine[data-locked],
+#onvo-player #roomLine[data-locked] .facts {
+  color: var(--danger);
+}
+/* The seats stand above in numbers. */
+#onvo-player #roomFacts span:nth-child(3) {
+  display: none;
+}
+#onvo-player #roomPlan {
+  display: block;
+  color: var(--tertiary);
+}
+#onvo-player #roomCard #seatRow {
+  display: grid;
+  grid-template-columns: repeat(var(--seats, 8), minmax(0, 40px));
+  gap: 6px;
+  margin-block: 16px;
+}
+#onvo-player #seatRow .avatar {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  animation: onvo-pop 0.32s var(--snappy);
+}
+#onvo-player #seatRow .freeSeat {
+  color: var(--secondary);
+  background: var(--surface);
+  font-size: 13px;
+  animation: none;
+}
+#onvo-player #seatRow .freeSeat svg {
+  width: 16px;
+  height: 16px;
+}
+#onvo-player #seatRow .freeSeat:disabled {
+  opacity: 1;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+#onvo-player .invite-row {
+  gap: 8px;
+}
+#onvo-player :is(#copy, #lock) {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 10px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+#onvo-player #share {
+  width: 46px;
+  min-height: 46px;
+}
+#onvo-player #roomCard #shareNote {
+  display: block;
+  margin-top: 12px;
+}
+#onvo-player #link {
+  user-select: all;
+  direction: ltr;
+  margin-top: 10px;
+}
+#onvo-player #requestList .row {
+  padding: 6px 16px;
+  gap: 8px;
+}
+#onvo-player #requestList .row span {
+  flex: 1;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#onvo-player #requestList button {
+  padding: 0 14px;
+  min-height: 36px;
+  font-size: 14px;
+}
+#onvo-player #roomGames > #changeGame {
+  min-height: 72px;
+}
+#onvo-player #playingCover {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+#onvo-player #roomGames .rowText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#onvo-player #voiceBox > .row {
+  padding: 8px 16px;
+  gap: 13px;
+}
+#onvo-player #voiceMark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface);
+}
+#onvo-player #voiceBox:has(#voiceStatus[data-live='true']) #voiceMark {
+  color: var(--on-lime);
+  background: var(--lime);
+}
+#onvo-player #voiceStatus[data-live='true'],
+#onvo-player .speaking {
+  color: var(--lime);
+}
+#onvo-player #voiceBox .row button {
+  flex: none;
+  font-size: 14px;
+  padding-inline: 14px;
+  min-height: 38px;
+}
+#onvo-player :is(.channelRow, #voiceDeviceRow) {
+  justify-content: space-between !important;
+}
+#onvo-player :is(.channelRow, #voiceDeviceRow) button.onvo-choice {
+  width: auto;
+  max-width: 62%;
+  min-height: 34px;
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--secondary);
+}
+#onvo-player #voiceBox > small {
+  display: block;
+  margin: 4px 16px 10px;
+}
+#onvo-player :is(#gameChannels, #voiceAudience) {
+  overflow-wrap: anywhere;
+}
+#onvo-player #gameChannels {
+  padding-inline: 16px;
+}
+
+/* Everybody in the room, in the order they came. */
+#onvo-player .person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 6px 6px 16px;
+}
+#onvo-player[dir='rtl'] .person {
+  padding: 6px 16px 6px 6px;
+}
+#onvo-player .person[data-away] > .avatar,
+#onvo-player .person[data-away] > .personInfo {
+  opacity: 0.55;
+}
+#onvo-player .personInfo {
+  flex: 1;
+  min-width: 85px;
+}
+#onvo-player .personName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#onvo-player .personName > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#onvo-player .personName bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#onvo-player .personName > small {
+  flex: none;
+}
+#onvo-player .personInfo > small + small:not(:empty)::before {
+  content: ' · ';
+}
+#onvo-player .person summary {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  color: var(--secondary);
+}
+#onvo-player .person details {
+  display: contents;
+}
+/* The box that browsers put around the content of an open menu. */
+#onvo-player .person details::details-content {
+  flex: 1 0 100%;
+}
+#onvo-player .memberActions {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 10px 8px 0;
+}
+#onvo-player[dir='rtl'] .memberActions {
+  padding: 2px 0 8px 10px;
+}
+#onvo-player .person details:not([open]) .memberActions {
+  display: none;
+}
+#onvo-player .memberActions button {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+#onvo-player .memberActions button:not(.danger) {
+  background: var(--surface);
+}
+#onvo-player .memberActions :is(.assignGroup, .roomToggles) {
+  grid-column: 1/-1;
+}
+#onvo-player .memberActions legend {
+  padding: 8px 0;
+  color: var(--secondary);
+}
+
+/* What only the host can change. */
+#onvo-player .countryPicker > summary {
+  justify-content: flex-start;
+  gap: 13px;
+  min-height: 50px;
+  padding: 6px 16px;
+  font-size: 16px;
+  font-weight: 500;
+}
+#onvo-player .countryPicker > summary span {
+  flex: 1;
+}
+#onvo-player .countryPicker > summary > i:last-child {
+  color: var(--tertiary);
+}
+#onvo-player .countryPicker > :not(summary) {
+  margin-inline: 16px;
+}
+#onvo-player .countryPicker > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+#onvo-player .countryPicker > div:empty {
+  display: none;
+}
+#onvo-player .countryPicker > div button {
+  min-height: 36px;
+  font-size: 14px;
+  background: var(--surface);
+}
+#onvo-player .countryPicker small {
+  display: block;
+  margin-block: 8px 12px;
+}
+#onvo-player .channelFields {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 16px 12px;
+}
+#onvo-player .channelRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+#onvo-player .channelRow input {
+  max-width: 45%;
+}
+#onvo-player #allowDirect {
+  padding: 0;
+  min-height: 44px;
+  justify-content: space-between;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+#onvo-player #groups bdi {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+#onvo-player #addGroup input {
+  flex: 1;
+}
+#onvo-player #addGroup button {
+  flex: none;
+}
+#onvo-player #banned {
+  padding: 0 16px 8px;
+}
+#onvo-player #banned .row {
+  padding-block: 3px;
+}
+#onvo-player .exit-row {
+  display: grid;
+  gap: 10px;
+}
+#onvo-player .exit-row button {
+  min-height: 50px;
+  font-size: 17px;
+}
+#onvo-player .exit-row #reportRoom {
+  min-height: 40px;
+  font-size: 15px;
+  color: var(--secondary);
+}
+#onvo-player #leave {
+  background: var(--card);
+}
+#onvo-player #graphicsFields button.onvo-choice {
+  min-height: 34px;
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--secondary);
+}
+
+/* The chat of the room, with the bubbles of the inbox. */
+#onvo-player #chatPane {
+  overflow: hidden;
+  padding: 8px 0 0;
+}
+#onvo-player .empty {
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  justify-content: center;
+  gap: 10px;
+  padding-inline: 32px;
+}
+#onvo-player .empty i {
+  color: var(--secondary);
+}
+#onvo-player .empty svg {
+  width: 34px;
+  height: 34px;
+}
+#onvo-player .empty button {
+  margin-top: 8px;
+  padding-inline: 22px;
+}
+#onvo-player #thread {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#onvo-player #chatTargets {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 4px var(--page) 8px;
+}
+#onvo-player #chatTargets button {
+  position: relative;
+  flex: none;
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#onvo-player #chatTargets [aria-selected='true'] {
+  color: #1b1e17;
+  background: #fff;
+}
+#onvo-player #chatTargets [data-unread]::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+#onvo-player #log {
+  --type-body: 16px;
+  --type-meta: 12.5px;
+  --dim: var(--secondary);
+  --weak: var(--tertiary);
+  --accent: var(--lime);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--page) 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 16%) transparent;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* A few messages stand at the bottom, next to the field. */
+#onvo-player #log > :first-child {
+  margin-top: auto;
+}
+#onvo-player #log:empty::after {
+  content: attr(data-empty);
+  margin: auto;
+  color: var(--secondary);
+}
+#onvo-player #log .mail-message {
+  --indent: 38px;
+  --tools: 40px;
+  gap: 8px;
+  flex: none;
+}
+#onvo-player #log .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  margin-top: 24px;
+}
+#onvo-player #log .mail-message small {
+  margin-bottom: 5px;
+  padding-inline-start: 4px;
+}
+#onvo-player #log .mail-message p {
+  margin: 0;
+  background: rgb(255 255 255 / 11%);
+  font-family: inherit;
+  user-select: text;
+}
+#onvo-player #log .mine p {
+  color: var(--on-lime);
+  background: var(--lime);
+}
+#onvo-player #log [data-continued] small {
+  display: none;
+}
+#onvo-player #log .room-message-menu {
+  order: 1;
+  align-self: center;
+  width: 32px;
+  min-height: 32px;
+  background: transparent;
+  color: var(--secondary);
+  padding: 0;
+  opacity: 0;
+}
+#onvo-player #log :is(.mail-message:hover, .mail-message:focus-within) .room-message-menu,
+#onvo-player #log .room-message-menu[aria-expanded='true'] {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  #onvo-player #log .room-message-menu {
+    opacity: 0 !important;
+  }
+}
+#onvo-player #log .mine .room-message-menu {
+  order: -1;
+}
+#onvo-player #log:not([data-interactive]) .room-message-menu {
+  display: none;
+}
+#onvo-player #log .mail-message:has([aria-expanded='true']) p {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 34%);
+}
+#onvo-player #chatActions {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: calc(var(--page) + 30px);
+  max-width: calc(100% - var(--page) * 2 - 30px);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 100px;
+  background: #242424;
+  box-shadow: var(--rim), 0 10px 34px rgb(0 0 0 / 42%);
+  overflow: auto;
+  scrollbar-width: none;
+  animation: onvo-pop 0.28s var(--snappy);
+}
+#onvo-player #chatActions[data-mine] {
+  inset-inline: auto var(--page);
+}
+#onvo-player #chatActions button {
+  flex: none;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0;
+  font-size: 20px;
+  background: none;
+}
+#onvo-player #chatActions button:last-child {
+  padding-inline: 12px 14px;
+  font-size: 15px;
+}
+#onvo-player .room-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+#onvo-player #log .room-reactions button {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 13px;
+}
+#onvo-player #log:not([data-interactive]) .room-reactions button {
+  pointer-events: none;
+}
+#onvo-player :is(#chatActions, .room-reactions) [aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+#onvo-player #chatReply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px var(--page) 0;
+}
+#onvo-player #chatReply button {
+  flex: none;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+#onvo-player #chatReply svg {
+  width: 14px;
+  height: 14px;
+}
+#onvo-player :is(#chatReply bdi, .room-quote) {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--secondary);
+  padding: 3px 10px;
+  border-inline-start: 2.5px solid var(--lime);
+}
+#onvo-player #chatReply bdi {
+  flex: 1;
+}
+#onvo-player #compose {
+  flex: none;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px var(--page) max(14px, var(--safe-b));
+  min-height: 0;
+}
+#onvo-player #compose textarea {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  border: none;
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--surface);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#onvo-player #compose textarea::placeholder {
+  color: var(--tertiary);
+}
+#onvo-player #compose textarea:focus {
+  background: var(--hover);
+}
+#onvo-player #compose button {
+  width: 44px;
+  min-height: 44px;
+}
+#onvo-player #compose button:disabled {
+  background: var(--surface);
+  color: var(--secondary);
+  opacity: 1;
+}

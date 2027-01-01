@@ -1,0 +1,13 @@
+/* The film begins: the picture comes into focus, and the black bars open. */
+.launchLogo { --logo: 26cqh; }
+.launchScene > .launchColors { opacity: calc(1 - var(--load)); transition: opacity .9s ease; }
+.launchShade { background: radial-gradient(ellipse at center, #0000006b, #0000001f 75%); }
+.launchBar { position: absolute; inset: 0 0 auto; height: 30cqh; background: #000; transform-origin: top; scale: 1 calc(1 - .64 * var(--load)); transition: scale .9s var(--smooth); }
+.launchBar + .launchBar { inset: auto 0 0; transform-origin: bottom; }
+.launchCaption { inset: 0 var(--edge); align-content: center; }
+#loadGame { font-size: clamp(24px, min(10.5cqw, 21cqh, var(--fit), var(--tall)), 180px); }
+#loadMeter { position: absolute; bottom: max(3.4cqh, env(safe-area-inset-bottom)); }
+.failed #loadMeter { position: static; }
+@container launch (orientation: portrait) {
+  #loadGame { font-size: clamp(24px, min(16cqw, var(--fit)), 110px); }
+}

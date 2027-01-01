@@ -1,0 +1,14 @@
+/* One color rises behind the name, and the name changes sides. It needs no picture at all. */
+.launchLogo { --logo: 34cqh; }
+.launchTwin { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding-inline: var(--edge); font-size: clamp(24px, min(15cqw, 30cqh, var(--fit), var(--tall)), 260px); font-weight: 700; line-height: .94; letter-spacing: -.05em; text-wrap: balance; overflow-wrap: anywhere; }
+[dir='rtl'] .launchTwin { letter-spacing: normal; line-height: 1.2; }
+.launchRise { position: absolute; inset: 0; background: var(--accent); translate: 0 calc(102% - 102% * var(--load)); transition: translate .8s var(--smooth); }
+.launchRise svg { position: absolute; left: 0; bottom: calc(100% - 2px); width: 200%; height: max(14px, 3cqh); fill: var(--accent); animation: onvo-wave 3.4s linear infinite; }
+@keyframes onvo-wave { to { translate: -50% 0; } }
+/* It stands still while its layer moves. The layer cuts it off at its upper edge. */
+.launchRise .launchTwin { color: var(--on); clip-path: inset(calc(102% - 102% * var(--load)) 0 0 0); translate: 0 calc(102% * var(--load) - 102%); transition: translate .8s var(--smooth), clip-path .8s var(--smooth); }
+.launchRise .launchWord > span { animation: none; }
+.launchTwin .launchLogo img { clip-path: none; opacity: 1; }
+#loadMeter { margin-top: 0; }
+.launchCaption { --flip: clamp(0, (var(--load) - .1) * 14, 1); color: color-mix(in srgb, var(--on) calc(100% * var(--flip)), #fff); transition: color .5s ease; }
+.launchStatus { opacity: 1; font-size: 18px; }

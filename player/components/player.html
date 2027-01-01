@@ -1,0 +1,358 @@
+<div id="safe" aria-hidden="true"></div>
+<div id="shade" aria-hidden="true"></div>
+<header id="bar" hidden>
+  <div class="brand-group glass">
+    <button id="collapse" data-label="Minimize controls"><i data-icon="down"></i></button>
+    <button id="identity" data-label="Game settings"><img id="thumbnail" alt="" /><span dir="auto"></span></button>
+    <button id="fullscreen" data-label="Full screen"><i data-icon="expand"></i></button>
+  </div>
+  <div class="dock glass">
+    <button id="people" data-label="People and rooms">
+      <i data-icon="people"></i><b id="count">1</b><b id="requestBadge" role="status" hidden></b>
+    </button>
+    <button id="chat" data-label="Chat"><i data-icon="chat"></i><i id="unread" hidden></i></button>
+    <button id="voice" hidden data-label="Turn on microphone">
+      <span class="voice-waves" aria-hidden="true"></span><i data-icon="mic"></i>
+    </button>
+    <button id="invite" data-label="Invite friends"><i data-icon="add"></i></button>
+  </div>
+</header>
+<button id="orb" data-label="Expand controls"><img id="orbCover" alt="" /><b id="orbRequests" hidden></b><i id="orbUnread" hidden></i></button>
+<div id="floatingChat" aria-hidden="true"></div>
+<div id="releaseNotice" hidden><span role="status" id="releaseMessage"></span><button type="button" id="reloadGame" data-text="Reload game"></button><button type="button" id="later" data-text="Later"></button></div>
+<div id="hostNotice" hidden>
+  <span><span id="hostMessage" role="status"></span> <bdi id="hostTime" role="timer" dir="ltr"></bdi></span>
+  <button type="button" id="hostReturn" data-text="Return to room" hidden></button>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="scrim" hidden></div>
+<aside id="panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+  <canvas id="posterTint" width="8" height="6" aria-hidden="true"></canvas>
+  <img id="roomBanner" alt="" hidden />
+  <div id="grip" aria-hidden="true"><i></i></div>
+  <div class="top">
+    <img id="menuCover" alt="" />
+    <div>
+      <strong id="menuTitle" dir="auto"></strong><small id="inviteName" dir="auto" hidden></small>
+      <small id="entryFacts" hidden></small><small id="presence"></small
+      ><small id="gameActivity" hidden></small>
+    </div>
+    <button id="resume" class="icon" data-label="Back to game"><i data-icon="close"></i></button>
+  </div>
+  <nav role="tablist" data-label="Game menu">
+    <button role="tab" aria-controls="roomPane" id="roomTab">
+      <span data-text="Room"></span><b id="tabRequests" hidden></b>
+    </button>
+    <button role="tab" aria-controls="chatPane" id="chatTab">
+      <span data-text="Chat"></span><b id="tabUnread" hidden></b>
+    </button>
+    <button role="tab" aria-controls="optionsPane" id="optionsTab"><span data-text="Settings"></span></button>
+  </nav>
+  <p id="error" role="alert" hidden></p>
+  <section role="tabpanel" aria-labelledby="roomTab" id="roomPane">
+    <div id="admission">
+      <div id="invitation" hidden>
+        <div id="inviteHost" hidden>
+          <span class="seatPicture" id="hostAvatar" aria-hidden="true"></span>
+          <div><span data-text="Hosted by"></span> <bdi id="hostName"></bdi><small id="hostHandle"></small></div>
+        </div>
+        <div id="inviteFacts" class="facts"></div>
+      </div>
+      <div id="seatHeading" class="row">
+        <h2 id="headline"></h2>
+        <span id="seatCountry" hidden></span>
+      </div>
+      <div id="waiting" role="status" hidden>
+        <strong data-text="Waiting for approval"></strong>
+        <small data-text="The owner or a moderator can let you in."></small>
+        <button id="withdraw" data-text="Cancel request"></button>
+      </div>
+      <form id="createForm">
+        <div id="playAs" hidden>
+          <div class="seatChoices" role="group" data-label="Play as">
+            <button type="button" id="asAccount" aria-pressed="true">
+              <b class="seatPicture" id="seatAvatar"></b><span><b id="seatName" dir="auto" data-text="My profile"></b><small dir="ltr" id="seatHandle"></small></span>
+            </button>
+            <button type="button" id="asHidden" aria-pressed="false">
+              <b class="seatPicture" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10a9 9 0 0 1 18 0v10a1 1 0 0 1-1.6.8L16 18l-4 3-4-3-3.4 2.8A1 1 0 0 1 3 20Z"/><path d="M9 10v1m6-1v1" stroke-width="2.6"/></svg>
+              </b><span><b data-text="Guest"></b><small data-text="Hide profile"></small></span>
+            </button>
+          </div>
+        </div>
+        <small id="publicNameHint" hidden data-text="Your profile name will appear in the game."></small>
+        <div id="guestSeat" hidden>
+          <div class="row" id="guestLabel">
+            <label for="guestName" data-text="Guest name"></label>
+          </div>
+          <input id="guestName" type="text" dir="auto" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="privateHint" />
+          <small id="privateHint" hidden data-text="Your profile and gender stay hidden. Players can see your country only if it’s public."></small>
+          <a id="seatLogin" data-text="Sign in"></a>
+        </div>
+        <div id="accessRow">
+          <span id="accessLabel" data-text="Who can join"></span>
+          <div id="accessTiles" role="radiogroup" aria-labelledby="accessLabel">
+            <button type="button" role="radio" data-access="public"><i data-icon="globe"></i><span data-text="Public room"></span></button>
+            <button type="button" role="radio" data-access="link"><i data-icon="link"></i><span data-text="Private link"></span></button>
+            <button type="button" role="radio" data-access="code"><i data-icon="key"></i><span data-text="Private with a code"></span></button>
+          </div>
+          <input type="hidden" id="access" value="public" />
+        </div>
+        <input
+          id="code"
+          data-label="Room code"
+          dir="ltr"
+          spellcheck="false"
+          autocomplete="off"
+          maxlength="32"
+          hidden
+        />
+        <div id="setupCard" class="surface">
+          <label id="approvalRow"
+            ><i data-icon="hand"></i><span data-text="Approve join requests"></span><input id="approval" type="checkbox"
+          /></label>
+          <details id="roomSetup">
+            <summary>
+              <i data-icon="tune"></i><span data-text="Room options"></span><i data-icon="down"></i>
+            </summary>
+            <div class="setupFields">
+              <small id="planPreview" hidden></small>
+              <div class="fields">
+                <label
+                  ><span data-text="Room name"></span><input id="roomTitle" dir="auto" maxlength="48"
+                /></label>
+                <label
+                  ><span data-text="Seats"></span><input id="seats" type="number" min="1" max="16" required
+                /></label>
+              </div>
+              <div id="startCountries"></div>
+            </div>
+            <div class="roomToggles">
+              <label id="guestAccessRow"><span data-text="Allow guests without signing in"></span><input id="startGuests" type="checkbox" checked /></label>
+              <label><span data-text="Room chat"></span><input id="startText" type="checkbox" checked /></label>
+              <label id="startVoiceRow" hidden
+                ><span data-text="Voice chat"></span><input id="startVoice" type="checkbox" checked
+              /></label>
+              <label
+                ><span data-text="Private messages"></span><input id="startDirect" type="checkbox"
+              /></label>
+            </div>
+          </details>
+        </div>
+        <small id="startHint" hidden data-text="Your solo save will be shared with this room."></small>
+        <a id="playSafety" hidden target="_blank" rel="noopener noreferrer"></a>
+        <div class="createActions">
+          <button type="submit" id="create" class="primary"></button>
+          <button type="button" id="configureRoom" class="icon" data-label="Room settings" hidden>
+            <i data-icon="tune"></i>
+          </button>
+        </div>
+        <i id="createEnd" aria-hidden="true"></i>
+        <div id="playModes" hidden>
+          <button type="button" id="findRoom"><i data-icon="people"></i><span data-text="Find a room"></span></button>
+          <button type="button" id="playSolo">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4v16l14-8z"/></svg>
+            <span data-text="Play solo"></span>
+          </button>
+        </div>
+      </form>
+      <div id="discover">
+        <div class="row">
+          <h2 data-text="Public rooms"></h2>
+          <button class="icon" id="refresh" data-label="Refresh"><i data-icon="refresh"></i></button>
+        </div>
+        <div id="rooms" class="surface" aria-live="polite"></div>
+      </div>
+      <button id="cancel" class="quiet" hidden data-text="Play on my own"></button>
+    </div>
+    <div id="roster" hidden>
+      <div id="roomCard" class="surface">
+        <div class="row room-heading">
+          <h2 id="roomName" dir="auto"></h2>
+          <span id="occupancy"></span>
+        </div>
+        <div id="roomLine"><i id="roomIcon" data-icon="globe"></i><div class="facts" id="roomFacts"></div></div>
+        <small id="roomPlan" hidden></small>
+        <div id="seatRow" aria-hidden="true"></div>
+        <div class="row invite-row">
+          <button id="copy" class="primary"><i data-icon="friend"></i><span data-text="Invite friends"></span></button>
+          <button id="share" class="icon" data-label="Copy invite"><i data-icon="link"></i></button>
+          <button id="lock" hidden><i data-icon="lock"></i><span></span></button>
+        </div>
+        <input id="link" dir="ltr" data-label="Invite link" readonly hidden />
+        <small id="shareNote"></small>
+      </div>
+      <div id="requests" class="surface" hidden>
+        <h3 data-text="Join requests"></h3>
+        <div id="requestList"></div>
+      </div>
+      <div id="roomGames" class="surface" hidden>
+        <button type="button" id="changeGame" aria-haspopup="dialog">
+          <img id="playingCover" alt="" />
+          <span class="rowText"><b data-text="Change game"></b><small><span data-text="Playing now"></span> · <bdi id="playingTitle"></bdi></small></span>
+          <i data-icon="next"></i>
+        </button>
+      </div>
+      <small id="gameChannels" hidden></small>
+      <div id="voiceBox" class="surface" hidden>
+        <div class="row">
+          <span id="voiceMark"><i data-icon="wave"></i></span>
+          <span class="rowText"><b data-text="Voice chat"></b><small id="voiceStatus" role="status"></small></span>
+          <button id="voiceListen" hidden></button><button id="voiceMic" aria-pressed="false"></button>
+        </div>
+        <label class="channelRow" id="listenRow" hidden
+          ><span data-text="Voice channel"></span
+          ><select id="listenTo" data-label="Voice channel"></select
+        ></label>
+        <small id="voiceAudience" hidden></small>
+        <label id="voiceDeviceRow" for="voiceDevice"
+          ><span data-text="Microphone"></span>
+          <select id="voiceDevice">
+            <option value="" data-text="System default"></option>
+          </select>
+        </label>
+        <small id="voiceHint" role="alert" hidden></small>
+      </div>
+      <div id="peopleCard" class="surface">
+        <h3 data-text="People"></h3>
+        <div id="members"></div>
+      </div>
+      <div id="accessControls" class="surface" hidden>
+        <h3 data-text="Room controls"></h3>
+        <button class="switch" id="toggleListed" role="switch" aria-checked="false">
+          <i data-icon="globe"></i><span data-text="Public room"></span>
+        </button>
+        <button class="switch" id="toggleApproval" role="switch" aria-checked="false">
+          <i data-icon="hand"></i><span data-text="Approve join requests"></span>
+        </button>
+        <div id="policies" hidden>
+          <button class="switch" id="toggleChat" role="switch" aria-checked="false">
+            <i data-icon="chat"></i><span data-text="Room chat"></span>
+          </button>
+          <button class="switch" id="toggleVoice" role="switch" aria-checked="false">
+            <i data-icon="mic"></i><span data-text="Voice chat"></span>
+          </button>
+          <div id="roomCountries"></div>
+          <details id="channelSettings">
+            <summary><i data-icon="groups"></i><span data-text="Groups and channels"></span><i data-icon="down"></i></summary>
+            <div class="channelFields">
+              <label class="channelRow"
+                ><span data-text="Text channels"></span
+                ><select id="textMode">
+                  <option value="room" data-text="Room"></option>
+                  <option value="both" data-text="Room and group"></option>
+                  <option value="group" data-text="Group only"></option></select
+              ></label>
+              <label class="channelRow" id="voiceModeRow"
+                ><span data-text="Voice channel"></span
+                ><select id="voiceMode">
+                  <option value="room" data-text="Room"></option>
+                  <option value="choice" data-text="Player chooses"></option>
+                  <option value="group" data-text="Group only"></option></select
+              ></label>
+              <button
+                class="switch"
+                id="allowDirect"
+                role="switch"
+                aria-checked="false"
+              ><span data-text="Private messages"></span></button>
+              <div id="groups"></div>
+              <form id="addGroup" class="row">
+                <input
+                  id="groupName"
+                  maxlength="32"
+                  required
+                  data-label="Group name"
+                  autocomplete="off"
+                /><button data-text="Add group"></button>
+              </form>
+              <small
+                data-text="Assign players from the People menu. Group-only channels require membership."
+              ></small>
+              <label class="channelRow" id="voiceRangeRow"
+                ><span data-text="Voice range"></span
+                ><input id="voiceRange" inputmode="numeric" min="1" max="1000000" type="number"
+              /></label>
+              <small id="voiceRangeHint"
+                data-text="Optional distance effect in supported games. Everyone in the channel can still receive audio."
+              ></small>
+            </div>
+          </details>
+          <details id="banList" hidden>
+            <summary><i data-icon="lock"></i><span data-text="Banned players"></span><i data-icon="down"></i></summary>
+            <div id="banned"></div>
+          </details>
+        </div>
+      </div>
+      <div class="exit-row">
+        <button id="leave"><i data-icon="leave"></i><span data-text="Leave room"></span></button
+        ><button id="endRoom" class="danger" hidden data-text="End room"></button>
+        <button id="reportRoom" type="button" class="quiet"></button>
+      </div>
+    </div>
+  </section>
+  <section role="tabpanel" aria-labelledby="chatTab" id="chatPane" hidden>
+    <div id="chatEmpty" class="empty">
+      <i data-icon="chat"></i>
+      <h2 data-text="Room chat"></h2>
+      <p data-text="Join or start a room to chat with other players."></p>
+      <button id="joinChat" class="primary" data-text="Find a room"></button>
+    </div>
+    <div id="thread" class="mail-editor" hidden>
+      <div id="chatTargets" role="tablist" data-label="Conversation" hidden></div>
+      <div id="log" role="log"></div>
+      <div id="chatActions" hidden></div>
+      <div id="chatReply" hidden>
+        <bdi></bdi>
+        <button type="button" data-label="Cancel"><i data-icon="close"></i></button>
+      </div>
+      <form id="compose" class="mail-compose">
+        <textarea id="message" data-label="Message" rows="1" maxlength="300" dir="auto" enterkeyhint="send" autocomplete="off"></textarea>
+        <button class="primary icon" data-label="Send"><i data-icon="send"></i></button>
+      </form>
+    </div>
+  </section>
+  <section role="tabpanel" aria-labelledby="optionsTab" id="optionsPane" hidden>
+    <div class="surface">
+      <button id="sound" class="switch" aria-pressed="true"><i data-icon="sound"></i><span data-text="Game sound"></span></button>
+      <button id="togglePreview" class="switch" role="switch" aria-checked="true">
+        <i data-icon="chat"></i><span data-text="Chat over the game"></span>
+      </button>
+      <button id="full"><i data-icon="expand"></i><span></span></button>
+      <button id="shrink"><i data-icon="exit"></i><span></span></button>
+    </div>
+    <div id="graphics" class="surface" hidden>
+      <h3 data-text="Graphics"></h3>
+      <div id="graphicsFields"></div>
+    </div>
+    <div id="look" class="surface" hidden>
+      <h3 data-text="Camera"></h3>
+      <label><span data-text="Invert horizontal"></span><input type="checkbox" id="invertX" /></label>
+      <label><span data-text="Invert vertical"></span><input type="checkbox" id="invertY" /></label>
+    </div>
+    <div id="gameActions" class="surface" hidden>
+      <button id="restartGame"><i data-icon="reload"></i><span data-text="Reload game"></span></button>
+      <button id="gameFeedback" hidden><i data-icon="feedback"></i><span></span><i data-icon="next"></i></button>
+      <button id="gamePage" hidden><i data-icon="game"></i><span></span><i data-icon="next"></i></button>
+      <button id="reportGame" hidden><i data-icon="flag"></i><span></span></button>
+    </div>
+    <div id="resetBox" class="surface"><button id="reset" class="warn"><i data-icon="trash"></i><span data-text="Reset solo progress"></span></button></div>
+  </section>
+</aside>
+<dialog id="gameShelf" aria-labelledby="gameShelfTitle">
+  <header>
+    <span class="rowText">
+      <h2 id="gameShelfTitle" data-text="Change game"></h2>
+      <small data-text="Everyone comes along. The room, the invite, the chat and the voice stay."></small>
+    </span>
+    <button type="button" id="closeShelf" class="icon" data-label="Close"><i data-icon="close"></i></button>
+  </header>
+  <label id="gameSearch">
+    <i data-icon="search"></i><input id="gameQuery" type="search" data-label="Search games" dir="auto" maxlength="72" autocomplete="off" enterkeyhint="search" />
+  </label>
+  <div id="gameChoices"></div>
+  <footer id="gameConfirm" hidden>
+    <span class="rowText"><b id="gameAsk"></b><small id="gameTransfer" role="status"></small></span>
+    <button type="button" id="switchGame" class="primary" data-text="Switch everyone"></button>
+  </footer>
+</dialog>
