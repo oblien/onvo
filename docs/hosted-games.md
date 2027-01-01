@@ -1,4 +1,7 @@
-# onvo
+# ONVO
+
+For your own site's users, start with [white-label multiplayer](quickstart.md) and [running rooms on Oblien](oblien.md).
+For a game already on ONVO, see [playing on your own domain](custom-domains.md).
 
 One JavaScript package for ONVO games. Use `createPlatform` for registration, releases, images, discovery, libraries and room management. Use `createClient` for direct multiplayer sessions or `onvo/react` to subscribe to room state. ONVO injects its player into hosted games. Only gameplay code runs in the isolated frame.
 
@@ -8,7 +11,7 @@ The ONVO parent handles sign-in, room tickets, sockets and microphone permission
 
 ## Install
 
-After the first registry release, use `npm i onvo`. For the current local SDK, run `npm pack` in the `packages/onvo` workspace and install the generated tarball with `npm install /path/to/onvo-0.0.1.tgz`. Use Node 22.4+ or 24 for the examples.
+After the first registry release, use `npm i onvo`. For the current local SDK, run `npm pack` in the SDK repository and install the generated tarball with `npm install /path/to/onvo-0.0.1.tgz`. Use Node 22.4+ or 24 for the examples.
 
 ```js
 import { createPlatform } from 'onvo'
@@ -139,7 +142,7 @@ In direct clients use `room.roomData(name)`, `room.onRoomDataChange(listener)` a
 
 A hosted game only supplies its bundle and manifest. ONVO draws the title, cover, room controls, invitations, moderation, chat, voice, device selection, settings and fullscreen. The game supplies its own controls, physics and drawing.
 
-The player looks and behaves like the one in the iPhone app. Its measures come from `apps/ios/Sources/Play/Player` and `OnvoColor.swift`, so change them there first. Two capsules float over the game: the game with its controls on one side, people, chat, microphone and invite on the other. After four seconds without a touch they step back. Every game and every room starts with them open, whatever its layout. The arrow folds them into one round button that can be thrown into any corner and stays there. `insets` stay the same in every state.
+The player looks and behaves like the one in the iPhone app. Two capsules float over the game: the game with its controls on one side, people, chat, microphone and invite on the other. After four seconds without a touch they step back. Every game and every room starts with them open, whatever its layout. The arrow folds them into one round button that can be thrown into any corner and stays there. `insets` stay the same in every state.
 
 Room, Chat and Settings share a fixed header. From 700 CSS pixels the panel stands beside the game. On a phone it is a sheet with three heights. Its header moves it, a pull to the bottom closes it, and writing raises it. The open panel is glass with the game behind it. The game has lost its focus by then, and nothing blurs or samples its frames while somebody plays. The second game image, or the cover, is drawn once at 8 × 6 pixels to tint the header. Short screens use a compact header across all tabs. Reduced transparency and higher contrast preferences turn the glass and the tint off, and reduced motion stops every movement.
 
@@ -361,7 +364,7 @@ The socket path is `/v3/play/socket`. When admission returns a shard, use the We
 
 An approval room first sends `{type:'waiting',roomId,expiresAt,waitMs}`. Keep this socket open without sending commands. Close it to withdraw. The server allows one request per subject in a room and at most 16 pending requests per room. Use the relative duration `waitMs` for the wait timer and the Unix timestamp `expiresAt` in milliseconds for display. Older servers may omit `waitMs`. The current default is 60 seconds. Room and grant expiry can shorten it. Owners and moderators receive the queue in their snapshot and in `{type:'requests',requests}` updates. Approval sends `welcome` over the same socket. The server closes the socket on denial, expiry or cancellation, with a reason such as `declined`, `request_expired`, `full` or `access_changed`.
 
-Commands use `{v:1,id,type,...fields}` with increasing positive decimal strings for IDs on each connection. The server responds with `{type:'ack',id,error?}`. Check `apps/api/src/modules/play/protocol.ts` for the precise TypeBox declarations. Unknown fields and structurally invalid commands terminate the connection. Unauthorized valid commands receive an error acknowledgement.
+Commands use `{v:1,id,type,...fields}` with increasing positive decimal strings for IDs on each connection. The server responds with `{type:'ack',id,error?}`. Check `runtime/modules/play/protocol.ts` for the precise TypeBox declarations. Unknown fields and structurally invalid commands terminate the connection. Unauthorized valid commands receive an error acknowledgement.
 
 | Command type | Fields | Who |
 | --- | --- | --- |
@@ -422,42 +425,6 @@ The ONVO player uses the LiveKit browser SDK for capture, local level analysis, 
 | `ONVO_LIVEKIT_SERVICE_URL` | Optional trusted HTTP(S) management endpoint for room retirement |
 
 Use separate credentials for each environment. Keep them out of game code, browser environment variables and logs. See the [LiveKit port guide](https://docs.livekit.io/transport/self-hosting/ports-firewall/) and [distributed deployment guide](https://docs.livekit.io/transport/self-hosting/distributed/). Check reachable ICE candidates, TURN fallback, UDP buffers and SFU capacity before any public test.
-
-## Room routing and testing
-
-The default is two private Node workers. Set `ONVO_ROOM_WORKERS` to an integer from 1 to 32 to change it. One worker owns all state for a room. A stable four-digit hexadecimal prefix selects that worker for admissions and reconnects. The gateway checks the browser origin, admits guests and passes WebSocket bytes with backpressure. No database or Redis operation runs per movement packet. The integrated API stores guest grants in Redis. The standalone server stores them locally.
-
-To exercise multiple gateways on one computer, start one or more dedicated workers. Supply the same randomly generated secret of at least 32 characters to the gateway and each worker through a private environment.
-
-```sh
-# Terminal 1, in packages/onvo
-ONVO_SHARD=0001 ONVO_WORKER_PORT=4191 npm run worker
-
-# Terminal 2, in packages/onvo
-ONVO_ROOM_POOL='[{"id":"0001","origin":"http://127.0.0.1:4191"}]' npm run lab
-```
-
-Set `ONVO_WORKER_SECRET` in both terminals before starting.
-
-Each worker caps rooms at 1,024 and connections at 4,096. A room has at most 16 seats, including spectators. Measure capacity independently of these configured limits. Restarting a worker loses its in-memory rooms. Reconnect recovers a brief network loss while the worker is healthy. It cannot restore a lost process. A production rollout still needs tested recovery, abuse controls, release authorization and regional performance validation.
-
-Anonymous moderation uses an HttpOnly browser cookie. Tabs in the same profile share a moderation identity. Clearing the cookie, using another profile or generating a new anonymous identity can bypass it. Link real authenticated accounts to stable subjects before enforcing durable bans. Game labels do not change platform authority. The player host can cheat in a client-authoritative game. Verify valuable outcomes on a trusted server.
-
-```sh
-# Inside packages/onvo
-npm test
-ONVO_TEST_ROOMS=64 ONVO_TEST_WORKERS=4 ONVO_TEST_PLAYERS=8 ONVO_TEST_SECONDS=15 npm run test:load
-
-# With the standalone voice lab running in another terminal
-npm exec -- playwright install chromium
-ONVO_DEV_WEB_PORT=4179 npm run test:voice
-ONVO_DEV_WEB_PORT=4179 npm run test:voice:start
-ONVO_DEV_WEB_PORT=4179 ONVO_GAME_TEST_ID=mosslight npm run test:voice
-ONVO_DEV_WEB_PORT=4179 npm run test:voice:rooms
-ONVO_DEV_WEB_PORT=4179 npm run test:voice:game
-```
-
-The load scenario starts its own loopback server and real SDK sockets. It records the actual send rate, fan-out, skipped updates and acknowledgements. It checks sender isolation and delivery counts across rooms. The browser test uses two independent Chromium profiles with synthetic microphone input. It measures incoming WebRTC packets and audio energy in both directions, checks playback and device shutdown, and exercises the room controls. The separate `test:voice:rooms` exercise uses eight Chromium contexts across two calls. It checks the identities on received audio tracks, speaker removal, locked-room recovery and device shutdown. Test physical phones, NAT traversal and media capacity separately before making public capacity claims.
 
 ## Room limits and waiting
 

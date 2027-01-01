@@ -1,3 +1,5 @@
+export { planRoomCapacity, type RoomScalingPolicy, type CapacitySample, type ScalingDecision, type ScalingTimers } from './room-scaling.js';
+
 /** A prepared image must contain the installed ONVO SDK at /app/node_modules/onvo. */
 export type RoomVMConfig = {
   namespace: string;

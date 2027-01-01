@@ -7,7 +7,9 @@ Keep your game's own accounts, screens and rules. Add rooms, live player events,
 | Your game | `onvo` | Find, create and join rooms. Receive state, send events and chat. |
 | Your API | `onvo/server` | Turn a verified site user into a temporary player grant. Revoke a user on logout or suspension. |
 | Your runtime | `onvo-rooms` or `createRoomServer` | Run the room engine on a private VM or in your Node process. |
-| Your deployment script | `onvo/oblien` | Prepare a private VM configuration for the Oblien SDK. |
+| Your deployment script | `onvo/oblien` | Prepare a private VM and plan capacity with Oblien SDK 7.0.1. |
+
+Use the [custom domain guide](custom-domains.md) when players should use their ONVO accounts on your site. The rest of this guide assumes your site authenticates its own users.
 
 ## Run two players
 
@@ -87,4 +89,4 @@ The host owns shared state. Pass the snapshot version to reject a stale write. U
 
 A site can also call `createRoomServer({ games: ['rally'], origins: ['https://race.example'] })`, await `server.listen(4179)` and call `server.issueGrant()` directly. The management endpoints stay disabled unless you configure an API key. The server uses one in-memory writer per room. It supports discovery, host controls, room codes, spectators, group channels, chat, reactions, movement, reconnect and versioned state. Each instance has its own directory. A restart ends its rooms. The standalone service does not connect to ONVO's account database, voice service, Store, payments, analytics or cloud saves.
 
-For games published on ONVO, use the [hosted game SDK](hosted-games.md). ONVO runs account sign-in and the sandbox there. An ONVO account token never belongs in a white-label game.
+For games published on ONVO, use the [hosted game SDK](https://onvo.me/docs/sdk). ONVO runs account sign-in and the sandbox there. An ONVO account token never belongs in a white-label game.

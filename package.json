@@ -16,12 +16,14 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist/{index,http,oblien,game,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
+    "dist/{index,http,embed,oblien,room-scaling,game,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
     "dist/browser.js",
     "server/cli.mjs",
     "dist/server.js",
     "dist/server.d.ts",
     "dist/server-licenses.txt",
+    "docs/*.md",
+    "examples/{Dockerfile,site.mjs,site.html}",
     "dist/player.js",
     "dist/player.d.ts",
     "dist/player-host.js",
@@ -89,9 +91,13 @@
     "demo": "npm run build && node examples/site.mjs"
   },
   "peerDependencies": {
+    "oblien": ">=7.0.1 <8",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "oblien": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }
@@ -106,13 +112,13 @@
     "hono": "4.13.27",
     "livekit-client": "2.26.3",
     "livekit-server-sdk": "2.21.0",
+    "oblien": "7.0.1",
     "playwright": "1.63.0",
     "react": "^19.0.0",
     "tsx": "^4.22.3",
     "typescript": "5.9.3",
     "ws": "8.23.4",
     "@zip.js/zip.js": "2.28.1",
-    "@noble/hashes": "1.8.0",
-    "oblien": "6.0.0"
+    "@noble/hashes": "1.8.0"
   }
 }

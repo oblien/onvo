@@ -19,7 +19,7 @@ Create a private network in your namespace. Allow inbound TCP 4179 to group `roo
 
 ## Provision
 
-Install the official `oblien` SDK in your deployment project. The following code prepares a request locally. It makes no allocation until you call `vms.create`.
+Install the official SDK with `npm install oblien@^7.0.1` in your deployment project. Only `onvo/oblien` needs this optional peer. The following code prepares a request locally. It makes no allocation until you call `vms.create`.
 
 ```js
 import { Oblien } from 'oblien'
@@ -58,3 +58,31 @@ ONVO runs separate HTTPS admission servers, WSS gateways and private room writer
 The single-VM setup in this repository has an in-memory directory. Use one instance per isolated game group. Putting two independent instances behind a round-robin proxy will split rooms and break reconnects. A shared multi-worker fleet requires the routing and admission layers described above.
 
 Use `createMultiplayer().stats()` on your backend for rooms, tickets, grants, sockets and drain status. When retiring a VM, stop assigning new rooms with `await control.drain()`. Keep its existing player routes and reconnect path available. Check `stats()` until rooms, pending tickets and sockets all reach zero. Recheck before stopping the VM. Use `await control.drain(false)` to cancel. A process restart discards all local state.
+
+### Plan capacity
+
+`planRoomCapacity` uses the same `oblien/autoscaling` planner and thresholds as ONVO. Calling it costs no API request and changes no VMs. Use it for a fleet with a shared directory or for operator recommendations. Give one controller responsibility for each fleet. Keep the previous sample time and the returned timers between calls.
+
+```js
+import { planRoomCapacity } from 'onvo/oblien'
+
+// Sample every 5 seconds. Use a monotonic clock for all times in this example.
+let timers = {}
+let lastSampleAt = 0
+function tick({ ready, running, complete, active, queued, seatsPerVM, canDrain }) {
+  const now = Math.floor(performance.now())
+  const decision = planRoomCapacity({ min: 1, max: 4 }, {
+    now, lastSampleAt, complete, running, ready,
+    load: active / seatsPerVM,
+    demand: (active + queued) / seatsPerVM,
+    allowDrain: canDrain,
+  }, timers)
+  lastSampleAt = now
+  timers = decision.timers
+  return decision.action
+}
+```
+
+Measure sustainable `seatsPerVM` under real game traffic. Include pending starts in `running`. Count only healthy writers in `ready`. Pass `complete: false` on missing metrics. Set `canDrain` only when an idle writer can safely be withdrawn. The defaults wait 30 seconds at 90% demand to suggest adding capacity, and five minutes below 50% of remaining capacity to suggest draining. Missing more than 20 seconds resets the observation window. A readiness shortfall below the minimum can trigger an immediate add.
+
+Handle `hold` without doing anything. For `add`, persist one allocation intent and its idempotency key before contacting Oblien. Reuse that key for retries, count a pending VM once and enforce your spending limit. Reset the high timer when the intent is recorded. For `drain`, recheck current ownership, occupancy and available capacity before retiring a writer. The SDK never stops or pays for a VM on its own.

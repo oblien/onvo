@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { VMCreateParams } from 'oblien';
-import { roomVM } from 'onvo/oblien';
+import { roomVM, planRoomCapacity } from 'onvo/oblien';
 
 const input = {
   namespace: 'rally-team', network: 'rally-private', hostname: 'rooms-01', image: 'example/rooms:1',
@@ -19,4 +19,13 @@ test('room VM config matches the Oblien SDK, is retryable and contains no creden
   assert.throws(() => roomVM({ ...input, games: ['invalid,game'] }));
   assert.throws(() => roomVM({ ...input, origins: ['https://*.example'] }));
   assert.throws(() => roomVM({ ...input, requestId: '' }));
+});
+
+test('room sizing uses the published planner and needs continuous quiet time before a drain', () => {
+  const size = { min: 1, max: 3 };
+  const idle = { now: 400000, lastSampleAt: 399000, complete: true, running: 2, ready: 2, demand: 0, load: 0, allowDrain: true };
+  const timers = { quietSince: 1000 };
+  assert.equal(planRoomCapacity(size, idle, timers).action, 'drain');
+  assert.equal(planRoomCapacity(size, { ...idle, lastSampleAt: 10000 }, timers).action, 'hold');
+  assert.equal(planRoomCapacity(size, { ...idle, forecastHigh: true }).action, 'add');
 });

@@ -451,7 +451,7 @@ export function createSession(options, events) {
     snapshot,
     view,
     online,
-    guest: Boolean(options.firstParty && !identity),
+    guest: options.embedded ? !options.getToken : Boolean(options.firstParty && !identity),
     get storage() { return storage; },
     get storageMode() { return documents.mode; },
     enter,

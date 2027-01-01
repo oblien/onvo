@@ -166,6 +166,15 @@ export function createPlatform({
   }
   type Upload = { file_id?: string; url?: string; ready?: boolean };
   return {
+    domains: {
+      get: (key: string) => request<import('./embed.js').GameDomain | null>(game(key) + '/domain'),
+      prepare: (key: string, domain: string, source: 'store' | 'link') =>
+        request<import('./embed.js').GameDomain>(game(key) + '/domain', 'POST', { domain, source }),
+      verify: (key: string, binding: string) =>
+        request<import('./embed.js').GameDomain>(game(key) + '/domain/verify', 'POST', { id: id(binding) }),
+      disconnect: (key: string, binding: string) =>
+        request<{ disconnected: true }>(game(key) + '/domain/' + id(binding), 'DELETE'),
+    },
     /** Public runtime configuration, only while the game is published. */
     shared: (key: string) =>
       readers((suffix, method) => request(game(key) + '/shared' + suffix, method, undefined, false)),
