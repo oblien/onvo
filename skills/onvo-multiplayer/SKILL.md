@@ -12,10 +12,10 @@ description: Add or debug real-time ONVO multiplayer for games using a site's ow
 
 ## Get a working baseline
 
-Read `llms.txt` and `docs/quickstart.md` in the SDK checkout or installed `node_modules/onvo`. Use the project's installed version. From the SDK checkout, run `npm ci` and `npm run build`, then use `node server/cli.mjs` in place of `npx onvo-rooms`.
+Read `llms.txt` and `docs/quickstart.md` in the SDK checkout or installed `node_modules/onvo`. Use the project's installed version. From the SDK checkout, run `npm ci` and `npm run build`, then use `node server/cli.mjs` in place of `npx onvo`.
 
-- `npx onvo-rooms check --json` exercises two players on loopback and exits. A failure reports the failing step. This only tests the installation.
-- `npx onvo-rooms demo` starts the local two-tab example. `npx onvo-rooms init multiplayer-demo` copies its source into a new directory. Its generated users are for local testing.
+- `npx onvo check --json` exercises two players on loopback and exits. A failure reports the failing step. This only tests the installation.
+- `npx onvo demo` starts the local two-tab example. `npx onvo init multiplayer-demo` copies its source into a new directory. Its generated users are for local testing.
 - Use the installed package's `dist/index.d.ts`, `dist/server.d.ts` and `dist/voice.d.ts` to check signatures and return values.
 
 ## Wire the game

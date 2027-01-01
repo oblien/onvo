@@ -34,7 +34,7 @@ Generate a dedicated 32-byte random base64url key and store it privately. Use th
 
 ```sh
 ONVO_GAMES=rally ONVO_ORIGINS=https://race.example.com \
-  ONVO_API_KEY_FILE=/run/secrets/room-key npx onvo-rooms serve
+  ONVO_API_KEY_FILE=/run/secrets/room-key npx onvo serve
 ```
 
 The listener defaults to `127.0.0.1:4179`. Configure `HOST` and `PORT` to change it. Use comma-separated game IDs and exact HTTPS origins. Use `createMultiplayer` on your site backend as shown in the [quickstart](quickstart.md). It uses the service key to talk to the private `/v3/site/` API.

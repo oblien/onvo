@@ -22,18 +22,20 @@ Open the printed URL in two tabs. Start a room in the first. Refresh and join in
 
 To use this checkout in another project, run `npm pack` here. In your game project run `npm install /path/to/onvo-0.0.1.tgz`. For a different version use the filename printed by `npm pack`.
 
+Run `npx onvo` to see the available commands.
+
 ## Build with a coding agent
 
 Give your agent this prompt in a project with the SDK installed.
 
-> Run `npx onvo-rooms guide`. Add a two-player room to this game using our current sign-in and UI. Sync the score, add text chat and enable opt-in voice if LiveKit is configured. Test it with two players. Prepare an Oblien deployment plan and leave provisioning for me.
+> Run `npx onvo guide`. Add a two-player room to this game using our current sign-in and UI. Sync the score, add text chat and enable opt-in voice if LiveKit is configured. Test it with two players. Prepare an Oblien deployment plan and leave provisioning for me.
 
 | Command | Result |
 | --- | --- |
-| `npx onvo-rooms guide` | Print the [integration skill](skills/onvo-multiplayer/SKILL.md) with the setup and verification steps. |
-| `npx onvo-rooms check --json` | Test the installed SDK with two local clients. Get a nonzero exit code and the failing step if anything breaks. |
-| `npx onvo-rooms demo` | Run the demo directly from the installed SDK. |
-| `npx onvo-rooms init my-room` | Copy the editable demo to a new folder. Run `node my-room/site.mjs` to start it. |
+| `npx onvo guide` | Print the [integration skill](skills/onvo-multiplayer/SKILL.md) with the setup and verification steps. |
+| `npx onvo check --json` | Test the installed SDK with two local clients. Get a nonzero exit code and the failing step if anything breaks. |
+| `npx onvo demo` | Run the demo directly from the installed SDK. |
+| `npx onvo init my-room` | Copy the editable demo to a new folder. Run `node my-room/site.mjs` to start it. |
 
 Agents can also start from [llms.txt](llms.txt). The check uses a temporary server on loopback. Verify your actual game and voice separately.
 

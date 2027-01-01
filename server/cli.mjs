@@ -12,13 +12,13 @@ const number = (name, fallback) => process.env[name] === undefined ? fallback : 
 const help = `ONVO multiplayer for games
 Add online rooms, voice and text chat, and shared game state.
 
-  onvo-rooms init [directory]  Copy the starter into a new directory
-  onvo-rooms demo              Run two players locally, no keys or cloud resources
-  onvo-rooms check [--json]    Test two local players, chat and shared state
-  onvo-rooms guide             Print integration instructions for coding agents
-  onvo-rooms serve             Run the private room service
+  npx onvo init [directory]  Copy the starter into a new directory
+  npx onvo demo              Run two players locally, no keys or cloud resources
+  npx onvo check [--json]    Test two local players, chat and shared state
+  npx onvo guide             Print integration instructions for coding agents
+  npx onvo serve             Run the private room service
 
-Deploy on Oblien with onvo/oblien or self-host with Node.js. See docs/quickstart.md.`;
+See docs/quickstart.md for setup and hosting options.`;
 if (command !== 'serve') {
   if (command === 'init' && args.length <= 1 && !args[0]?.startsWith('-')) {
     const folder = resolve(args[0] ?? 'onvo-starter');

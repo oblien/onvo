@@ -4,7 +4,7 @@ Add online rooms, voice and text chat, and shared game state to your game. Keep 
 
 Start with the [two-player demo](quickstart.md). [Deploy on Oblien](oblien.md) or [self-host with Node.js or Docker](self-hosted.md). Both support [opt-in voice through LiveKit](voice.md).
 
-For coding agents, run `npx onvo-rooms guide` after installing the SDK. Test two players locally with `npx onvo-rooms check --json`. Run `npx onvo-rooms init my-room` to create an editable starter.
+For coding agents, run `npx onvo guide` after installing the SDK. Test two players locally with `npx onvo check --json`. Run `npx onvo init my-room` to create an editable starter.
 
 ## Games hosted on ONVO
 

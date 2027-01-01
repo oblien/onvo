@@ -1,13 +1,13 @@
 # ONVO multiplayer SDK
 
-> Add online rooms, voice and text chat, and shared game state to a game. Players use the site's accounts. Deploy on Oblien or self-host with Node.js or Docker.
+> Add online rooms, voice and text chat, and shared game state to a game. Players use the site's accounts.
 
 ## Start here
 
 - [Coding agent guide](skills/onvo-multiplayer/SKILL.md) — choose an integration, wire it into a game and verify it with two players.
 - [Quickstart](docs/quickstart.md) — install the SDK, issue player grants and connect the browser.
 - [Example backend](examples/site.mjs) and [browser](examples/site.html) — runnable loopback demo with synthetic players.
-- Run `npx onvo-rooms guide` in a project with the SDK installed. Run `npx onvo-rooms check --json` to test two local clients without network credentials.
+- Run `npx onvo guide` in a project with the SDK installed. Run `npx onvo check --json` to test two local clients without network credentials.
 
 ## Hosting
 
