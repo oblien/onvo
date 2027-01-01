@@ -8,7 +8,32 @@ import { Rooms, Refused, labLimits, workerLimits } from '../runtime/modules/play
 import { admissionPolicy, benefits } from '../runtime/modules/play/room-policy.js';
 import { attachRoomSockets, playApi } from '../runtime/modules/play/transport.js';
 import { requests } from '../src/http.js';
-import type { MultiplayerOptions, MultiplayerService, RoomServer, RoomServerOptions, RoomStats, SiteGrant, SiteGrantOptions, SiteUser } from './api.js';
+import type { LiveKitOptions, MultiplayerOptions, MultiplayerService, RoomServer, RoomServerOptions, RoomStats, RoomVoice, SiteGrant, SiteGrantOptions, SiteUser } from './api.js';
+
+export async function liveKit(input: LiveKitOptions): Promise<RoomVoice> {
+  if (!input || ![input.apiKey, input.secret, input.url].every(s => typeof s === 'string' && s && !/\s/.test(s)))
+    throw new TypeError('Expected LiveKit URL, API key and secret');
+  if (input.serviceUrl !== undefined) {
+    const url = new URL(input.serviceUrl);
+    const privateHost = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.internal');
+    if (url.username || url.password || url.search || url.hash ||
+        !(url.protocol === 'https:' || (url.protocol === 'http:' && privateHost)))
+      throw new TypeError('Use HTTPS or a private HTTP LiveKit service address');
+  }
+  const { VoiceService, voiceConfig } = await import('../runtime/modules/play/voice.js');
+  const config = voiceConfig({
+    ONVO_LIVEKIT_URL: input.url, ONVO_LIVEKIT_SERVICE_URL: input.serviceUrl,
+    ONVO_LIVEKIT_API_KEY: input.apiKey, ONVO_LIVEKIT_API_SECRET: input.secret,
+  });
+  if (!config) throw new TypeError('Missing LiveKit configuration');
+  const service = new VoiceService(config);
+  // Expose only room voice operations. Keep credential material out of serialization.
+  return {
+    get canModerate() { return service.canModerate; },
+    issue: service.issue.bind(service),
+    retire: service.retire.bind(service),
+  };
+}
 
 function checkKey(key: string) {
   if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(key) || /^(obl_|onvo_mcp_)/.test(key))
@@ -40,6 +65,9 @@ export function createRoomServer(options: RoomServerOptions): RoomServer {
       options.games.some(id => typeof id !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(id)))
     throw new TypeError('Provide at least one valid game ID');
   if (!Array.isArray(options.origins) || !options.origins.length) throw new TypeError('Missing website origins');
+  if (options.voice !== undefined && (!options.voice || typeof options.voice.issue !== 'function' ||
+      typeof options.voice.retire !== 'function' || typeof options.voice.canModerate !== 'boolean'))
+    throw new TypeError('Expected a voice provider. Use await liveKit(options).');
   const games = new Set(options.games);
   const origins = new Set(options.origins.map(allowedOrigin));
   const allow = (origin?: string) => origin === undefined || origins.has(origin);
@@ -49,7 +77,7 @@ export function createRoomServer(options: RoomServerOptions): RoomServer {
     if (!Number.isSafeInteger(n) || n < 1 || n > workerLimits[key]) throw new RangeError('Invalid limit for ' + key);
     limits[key] = n;
   }
-  const rooms = new Rooms(undefined, undefined, undefined, '', limits);
+  const rooms = new Rooms(undefined, undefined, options.voice, '', limits);
   const secret = randomBytes(32);
   let closed = false;
   function subject(input: SiteUser) {
@@ -152,6 +180,7 @@ export function createRoomServer(options: RoomServerOptions): RoomServer {
     close() {
       closed = true;
       if (closing) return closing;
+      rooms.setVoiceSuspended(true);
       sockets?.disconnectAll();
       sockets?.close();
       closing = new Promise<void>(resolve => {

@@ -1,32 +1,54 @@
-# ONVO multiplayer
+# ONVO · Multiplayer for games
 
-Keep your game's own accounts, screens and rules. Add rooms, live player events, chat and shared state with one npm package. The browser and the server speak the same room protocol as ONVO.
+Add online rooms, voice and text chat, and shared game state to your game. Keep your own accounts, rules and UI.
 
-| Where | Module | Responsibility |
-| --- | --- | --- |
-| Your game | `onvo` | Find, create and join rooms. Receive state, send events and chat. |
-| Your API | `onvo/server` | Turn a verified site user into a temporary player grant. Revoke a user on logout or suspension. |
-| Your runtime | `onvo-rooms` or `createRoomServer` | Run the room engine on a private VM or in your Node process. |
-| Your deployment script | `onvo/oblien` | Prepare a private VM and plan capacity with Oblien SDK 7.0.1. |
+Players can find a room, join friends, spectate, send reactions and pick up the current game state when they reconnect. You control who gets in and what each player can do.
 
-Use the [custom domain guide](docs/custom-domains.md) when players should use their ONVO accounts on your site. The rest of this guide assumes your site authenticates its own users.
+1. **[Deploy on Oblien](docs/oblien.md)** · Recommended. Run the room server on a private VM and plan capacity with the same scaling rules ONVO uses.
+2. **[Self-host](docs/self-hosted.md)** · Run the same engine on your own Node.js server or in Docker.
 
-## Run two players
+Both paths support [voice chat through LiveKit](docs/voice.md). Rooms, text chat and game state work without a media server. For a game already published on ONVO, see [custom domains and ONVO sign-in](docs/custom-domains.md).
 
-Use Node.js 24 and npm. From this checkout run the following commands.
+## Try it with two players
+
+From the SDK checkout, use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run demo
 ```
 
-Open the printed loopback address in two tabs. Start a room in the first tab. Refresh the list and join in the second. Send a message and use the host's **Add point** button. Both tabs see the same score. Each tab gets a synthetic local identity. The demo binds to loopback.
+Open the printed URL in two tabs. Start a room in the first. Refresh and join in the second. Send a message, then click **Add point** as the host. Both players see the score change. The demo creates two local identities and needs no credentials.
 
-For a separate project, run `npm pack` here and install the resulting tarball with `npm install /path/to/onvo-0.0.1.tgz`. After a registry release the install command is `npm install onvo`.
+To use this checkout in another project, run `npm pack` here. In your game project run `npm install /path/to/onvo-0.0.1.tgz`. For a different version use the filename printed by `npm pack`.
+
+## Build with a coding agent
+
+Give your agent this prompt in a project with the SDK installed.
+
+> Run `npx onvo-rooms guide`. Add a two-player room to this game using our current sign-in and UI. Sync the score, add text chat and enable opt-in voice if LiveKit is configured. Test it with two players. Prepare an Oblien deployment plan and leave provisioning for me.
+
+| Command | Result |
+| --- | --- |
+| `npx onvo-rooms guide` | Print the [integration skill](skills/onvo-multiplayer/SKILL.md) with the setup and verification steps. |
+| `npx onvo-rooms check --json` | Test the installed SDK with two local clients. Get a nonzero exit code and the failing step if anything breaks. |
+| `npx onvo-rooms demo` | Run the demo directly from the installed SDK. |
+| `npx onvo-rooms init my-room` | Copy the editable demo to a new folder. Run `node my-room/site.mjs` to start it. |
+
+Agents can also start from [llms.txt](llms.txt). The check uses a temporary server on loopback. Verify your actual game and voice separately.
+
+## Choose a module
+
+| Module | What it does |
+| --- | --- |
+| `onvo` | Find, create and join rooms. Send events and chat. Subscribe to game state. |
+| `onvo/voice` | Listen, control the mic, select an input and mute a player locally. |
+| `onvo/server` | Grant access to your players, revoke a session or run a room server. |
+| `onvo/oblien` | Prepare a private VM and plan capacity with the Oblien SDK. |
 
 ## Connect your own backend
 
-Deploy the [room service on Oblien](docs/oblien.md) or start it in your own process. For a separate service generate one random secret once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Save it in your backend and room service secret stores as `ONVO_API_KEY`. Never send it to a browser. Use distinct keys and isolated instances for different websites and environments.
+Deploy the [room service on Oblien](docs/oblien.md) or [start it in your own process](docs/self-hosted.md). For a separate service generate one random secret once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Save it in your backend and room service secret stores as `ONVO_API_KEY`. Never send it to a browser. Use distinct keys and isolated instances for different websites and environments.
 
 ```js
 import { createMultiplayer } from 'onvo/server'
@@ -70,23 +92,23 @@ const room = available.length
 
 const off = room.subscribe(() => render(room.getSnapshot()))
 render(room.getSnapshot())
-room.onChat(message => showMessage(message.text))
-room.onEvent(event => handleAction(event.name, event.data))
+const offChat = room.onChat(message => showMessage(message.text))
+const offEvent = room.onEvent(event => handleAction(event.name, event.data))
 await room.chat('Ready')
 if (room.getSnapshot().hostId === room.getSnapshot().selfId) {
   await room.setState({ lap: 1 }, room.getSnapshot().version)
 } else {
   await room.send('ready', true, { to: 'host' })
 }
-// On teardown unsubscribe with off() and call await room.leave().
+// When leaving, call off(), offChat(), offEvent() and await room.leave().
 ```
 
 Render labels and messages as text. `members[].guestName` carries the site label for compatibility with the current protocol. `ownerId` is scoped to one room. It stays consistent across that user's grants in the room. Keep your database IDs out of game state and public messages.
 
 The host owns shared state. Pass the snapshot version to reject a stale write. Use events for short actions and state for the current snapshot that a late joiner should see. Treat player input as untrusted. Keep competitive scores, purchases, rewards and durable progress on your backend.
 
-## What runs where
+## Room lifetime
 
-A site can also call `createRoomServer({ games: ['rally'], origins: ['https://race.example'] })`, await `server.listen(4179)` and call `server.issueGrant()` directly. The management endpoints stay disabled unless you configure an API key. The server uses one in-memory writer per room. It supports discovery, host controls, room codes, spectators, group channels, chat, reactions, movement, reconnect and versioned state. Each instance has its own directory. A restart ends its rooms. The standalone service does not connect to ONVO's account database, voice service, Store, payments, analytics or cloud saves.
+Each process owns an in-memory directory and writes the state of its rooms. A restart ends those rooms. Route players and reconnects back to the same process. See [running and draining a room server](docs/oblien.md) before scaling out. Your application owns persistent saves and account data.
 
 For games published on ONVO, use the [hosted game SDK](https://onvo.me/docs/sdk). ONVO runs account sign-in and the sandbox there. An ONVO account token never belongs in a white-label game.

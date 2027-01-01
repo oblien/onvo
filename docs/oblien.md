@@ -9,6 +9,7 @@ Start with one room VM in a dedicated namespace. The site, its identity provider
 | `OBLIEN_TOKEN` | Deployment system | Provision a VM in your namespace. Use a narrowly scoped deployment credential. |
 | VM credential | Secret delivery job | Set the room secret on the selected VM once it boots. |
 | `ONVO_API_KEY` | Site backend and room VM | Issue and revoke player grants, read counts and drain this server. Generate a separate 32-byte random key. |
+| `ONVO_LIVEKIT` (optional) | Room VM secret file | Issue temporary microphone and listen permissions using your LiveKit service. |
 | Player grant | Browser memory | Enter rooms for the authorized game until expiry. |
 
 ## Prepare the worker
@@ -26,7 +27,9 @@ import { Oblien } from 'oblien'
 import { roomVM } from 'onvo/oblien'
 
 const infra = new Oblien({ token: process.env.OBLIEN_TOKEN })
+const voice = Boolean(process.env.ONVO_LIVEKIT)
 const spec = roomVM({
+  voice,
   namespace: 'rally-team',
   network: 'rally-private',
   hostname: 'rooms-01',
@@ -46,10 +49,14 @@ const runtime = await infra.vms.get(vm.id)
 if (runtime.namespace !== spec.namespace) throw Error('Unexpected VM namespace')
 // Obtain a VM-scoped token for this exact VM in your secret delivery job.
 const delivery = new Oblien({ token: process.env.OBLIEN_VM_TOKEN })
-await delivery.vm(vm.id).secrets.set('ONVO_API_KEY', process.env.ONVO_API_KEY)
+const secrets = delivery.vm(vm.id).secrets
+await secrets.set('ONVO_API_KEY', process.env.ONVO_API_KEY)
+if (voice) await secrets.set('ONVO_LIVEKIT', process.env.ONVO_LIVEKIT)
 ```
 
-Check `GET /healthz` over the private network before routing traffic. Test a real room from two clients. The server binds to port 4179. Its initial safety limits are 64 rooms, 128 sockets and 256 active grants. Adjust `ONVO_MAX_ROOMS`, `ONVO_MAX_SOCKETS` and `ONVO_MAX_GRANTS` after measuring your games. Hard ceilings are 1024, 4096 and 16384 respectively. These are admission limits, not throughput guarantees.
+For [voice chat](voice.md), configure the `ONVO_LIVEKIT` JSON secret in your deployment job. The room VM waits for both files when `voice` is true. Its internet access is off. Give it a private route to the LiveKit management endpoint. Players use the public signaling address and WebRTC ports of the media server. The room VM never handles audio packets.
+
+Check `GET /healthz` over the private network before routing traffic. Test a real room from two clients. The server binds to port 4179. Its initial safety limits are 64 rooms, 128 sockets and 256 active grants. Adjust `ONVO_MAX_ROOMS`, `ONVO_MAX_SOCKETS` and `ONVO_MAX_GRANTS` after measuring your games. Hard ceilings are 1024, 4096 and 16384 respectively. Benchmark your own game before raising the limits.
 
 ## Scaling and safe removal
 

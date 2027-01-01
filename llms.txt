@@ -1,0 +1,25 @@
+# ONVO multiplayer SDK
+
+> Add online rooms, voice and text chat, and shared game state to a game. Players use the site's accounts. Deploy on Oblien or self-host with Node.js or Docker.
+
+## Start here
+
+- [Coding agent guide](skills/onvo-multiplayer/SKILL.md) — choose an integration, wire it into a game and verify it with two players.
+- [Quickstart](docs/quickstart.md) — install the SDK, issue player grants and connect the browser.
+- [Example backend](examples/site.mjs) and [browser](examples/site.html) — runnable loopback demo with synthetic players.
+- Run `npx onvo-rooms guide` in a project with the SDK installed. Run `npx onvo-rooms check --json` to test two local clients without network credentials.
+
+## Hosting
+
+- [Oblien](docs/oblien.md) — recommended private room VM, gateway, secret delivery and capacity planning.
+- [Self-hosting](docs/self-hosted.md) — the same room server inside Node.js or in a container.
+- [Voice](docs/voice.md) — optional LiveKit server, opt-in microphone and mute controls for either path.
+- [Custom domains](docs/custom-domains.md) — embed a game already hosted on ONVO with ONVO sign-in.
+
+## API
+
+- `onvo` — createClient, room discovery, events, state, chat and host controls.
+- `onvo/voice` — connectVoice for a joined room.
+- `onvo/server` — createMultiplayer, createRoomServer and liveKit. Use on the backend only.
+- `onvo/oblien` — roomVM and planRoomCapacity. Both return local decisions. Provisioning is a separate operation.
+- [Hosted game interface](https://onvo.me/docs/gameplay) — use the injected game bridge inside ONVO.

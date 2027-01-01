@@ -9,7 +9,8 @@ import { browserBundle, src } from './bundles.mjs';
 // load the server, and an offline install needs no workspace or peer dependencies.
 async function buildServer() {
   const result = await build({
-    entryPoints: [src('server/index.ts')], outfile: src('dist/server.js'),
+    entryPoints: { server: src('server/index.ts') }, outdir: src('dist'),
+    splitting: true, chunkNames: 'server-[name]',
     bundle: true, minify: true, platform: 'node', target: 'node22', format: 'esm', metafile: true,
     banner: { js: "import {createRequire as nodeRequire} from 'node:module';const require=nodeRequire(import.meta.url);" },
     define: { 'process.env.ONVO_CHECKPOINT_TOKEN': 'undefined', 'process.env.ONVO_ROOM_RATES': 'undefined' },
@@ -17,7 +18,7 @@ async function buildServer() {
     // workspace has its own node_modules with a different version.
     absWorkingDir: src('.'),
     alias: { hono: 'hono', ws: 'ws', '@sinclair/typebox': '@sinclair/typebox' },
-    external: ['bufferutil', 'utf-8-validate'],
+    external: ['bufferutil', 'utf-8-validate', 'livekit-server-sdk'],
   });
   const deps = new Set(Object.keys(result.metafile.inputs)
     .map(path => /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(path)?.[1]).filter(Boolean));
@@ -42,6 +43,9 @@ await Promise.all([
   build(browserBundle('src/upload.ts', 'dist/upload.js')),
   build(browserBundle('src/index.ts', 'dist/browser.js')),
   build(browserBundle('player/index.js', 'dist/player.js')),
+  build({ ...browserBundle('player/voice.js', 'dist/voice.js'), external: ['./livekit.js'] }),
+  copyFile(src('player/voice.d.ts'), src('dist/voice.d.ts')),
+  copyFile(join(dirname(createRequire(import.meta.url).resolve('livekit-client')), '../LICENSE'), src('dist/livekit-license.txt')),
   build(browserBundle('player/entry.js', 'dist/player-host.js', 'iife')),
   build(browserBundle('player/launch/index.js', 'dist/launch.js')),
   copyFile(src('player/index.d.ts'), src('dist/player.d.ts')),

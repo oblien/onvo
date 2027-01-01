@@ -18,6 +18,7 @@ input{flex:1;min-width:0;background:#ffffff15;color:white}section,#games{margin-
 <div id="lobby"><div class="row"><button id="create" disabled>Start room</button><button id="refresh" disabled>Refresh rooms</button></div><div id="games"></div></div>
 <section id="room" hidden>
 <div class="row"><span id="score"></span><button id="point">Add point</button><button id="leave">Leave</button></div>
+<div id="audio" hidden><button id="mic" aria-pressed="false">Turn mic on</button> <small id="voice" role="status"></small></div>
 <ul id="messages" aria-live="polite"></ul>
 <form id="send"><input aria-label="Message" maxlength="160" placeholder="Send a message" required><button>Send</button></form>
 </section>
@@ -43,12 +44,39 @@ async function refresh() {
 }
 function mount(next) {
   room = next;
+  let audio;
+  el('audio').hidden = true;
+  if (next.getSnapshot().voiceAvailable) {
+    import('/voice.js').then(({ connectVoice }) => {
+      if (room !== next) return;
+      audio = connectVoice(next, { onHint: text => { if (text) show(text); } });
+      el('audio').hidden = false;
+      const mic = el('mic');
+      mic.onclick = () => {
+        const state = audio.getSnapshot();
+        if (!state.pending && (state.unavailable || state.needsGesture)) audio.retry();
+        else audio.toggleMic();
+      };
+      function updateAudio() {
+        const s = audio.getSnapshot();
+        const retry = !s.pending && (s.unavailable || s.needsGesture);
+        mic.disabled = !s.supported || !(s.allowed || s.pending || retry);
+        mic.textContent = retry ? 'Enable audio' : s.pending ? 'Turn mic off' : 'Turn mic on';
+        mic.setAttribute('aria-pressed', String(s.live));
+        el('voice').textContent = !s.enabled ? 'Voice off' : s.unavailable ? 'Try again'
+          : s.live ? 'Mic live' : s.joined ? 'Listening' : 'Connecting…';
+      }
+      audio.subscribe(updateAudio);
+      updateAudio();
+    }).catch(() => show('Voice unavailable. You can still chat and play.'));
+  }
   el('lobby').hidden = true;
   el('room').hidden = false;
   el('messages').replaceChildren();
   function draw() {
     const s = next.getSnapshot();
     if (s.status === 'closed') {
+      audio?.destroy();
       el('lobby').hidden = false;
       el('room').hidden = true;
       room = null;

@@ -10,6 +10,8 @@ export type RoomVMConfig = {
   requestId: string;
   games: readonly string[];
   origins: readonly string[];
+  /** Wait for a private ONVO_LIVEKIT JSON secret before accepting players. */
+  voice?: boolean;
   region?: string;
   cpus?: number;
   memoryMB?: number;
@@ -48,6 +50,7 @@ export function roomVM(input: RoomVMConfig) {
         { key: 'ONVO_GAMES', value: games.join(',') },
         { key: 'ONVO_ORIGINS', value: origins.join(',') },
         { key: 'ONVO_API_KEY_FILE', value: '/run/oblien-secrets/ONVO_API_KEY' },
+        ...(input.voice ? [{ key: 'ONVO_LIVEKIT_FILE', value: '/run/oblien-secrets/ONVO_LIVEKIT' }] : []),
       ],
     },
   };

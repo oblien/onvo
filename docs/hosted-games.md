@@ -1,6 +1,13 @@
-# ONVO
+# ONVO · Multiplayer for games
 
-For your own site's users, start with [white-label multiplayer](quickstart.md) and [running rooms on Oblien](oblien.md).
+Add online rooms, voice and text chat, and shared game state to your game. Keep your own accounts, rules and UI.
+
+Start with the [two-player demo](quickstart.md). [Deploy on Oblien](oblien.md) or [self-host with Node.js or Docker](self-hosted.md). Both support [opt-in voice through LiveKit](voice.md).
+
+For coding agents, run `npx onvo-rooms guide` after installing the SDK. Test two players locally with `npx onvo-rooms check --json`. Run `npx onvo-rooms init my-room` to create an editable starter.
+
+## Games hosted on ONVO
+
 For a game already on ONVO, see [playing on your own domain](custom-domains.md).
 
 One JavaScript package for ONVO games. Use `createPlatform` for registration, releases, images, discovery, libraries and room management. Use `createClient` for direct multiplayer sessions or `onvo/react` to subscribe to room state. ONVO injects its player into hosted games. Only gameplay code runs in the isolated frame.
@@ -411,20 +418,9 @@ Use `room.getSnapshot().rates` or `game.snapshot.rates` when available. The work
 
 ## Voice
 
-The top-level player connects to audio on entry to a voice-enabled room. Everyone starts with their microphone off. Tapping the mic in the top bar or People requests browser permission once the audio connection is ready. Tapping again stops capture. Choose the active device or system default in **People → Microphone**. A pending permission response cannot reactivate a canceled or muted mic. Users can also silence another player for themselves. Moderator mute also blocks sending chat. The worker issues a 45-second admission token bound to the current room channel, seat and microphone permission. A listener cannot publish. No grant allows a camera, screen or data publishing.
+The top-level player connects to audio on entry to a voice-enabled room. Everyone starts with their microphone off. Tapping the mic in the top bar or People requests browser permission once the audio connection is ready. Tapping again stops capture. Choose the active device or system default in **People → Microphone**. A pending permission response cannot reactivate a canceled or muted mic. Users can also silence another player for themselves. Moderators can mute voice and text separately. The worker issues a 45-second admission token bound to the current room channel, seat and microphone permission. A listener cannot publish. No grant allows a camera, screen or data publishing.
 
-The ONVO player uses the LiveKit browser SDK for capture, local level analysis, playback and WebRTC transport. An enabled microphone stays on through silence. The meter only changes the icon. See [room audio](VOICE.md) for TURN, devices and tests. The game socket only delivers control messages. When a seat with voice access disconnects, is replaced, is removed or changes mute policy, the server retires that voice channel. This prevents a still-valid grant from returning to the active channel. Other players keep their microphone settings across a peer change. A player who loses their own game connection or is muted must tap the mic to speak again. Disabling voice, leaving or ending a room stops capture.
-
-
-
-| Variable | Value |
-| --- | --- |
-| `ONVO_LIVEKIT_URL` | Browser-visible WSS endpoint, or WS for loopback only |
-| `ONVO_LIVEKIT_API_KEY` | Development API key |
-| `ONVO_LIVEKIT_API_SECRET` | Server-only secret of at least 32 characters |
-| `ONVO_LIVEKIT_SERVICE_URL` | Optional trusted HTTP(S) management endpoint for room retirement |
-
-Use separate credentials for each environment. Keep them out of game code, browser environment variables and logs. See the [LiveKit port guide](https://docs.livekit.io/transport/self-hosting/ports-firewall/) and [distributed deployment guide](https://docs.livekit.io/transport/self-hosting/distributed/). Check reachable ICE candidates, TURN fallback, UDP buffers and SFU capacity before any public test.
+The ONVO player uses the LiveKit browser SDK for capture, local level analysis, playback and WebRTC transport. An enabled microphone stays on through silence. The meter only changes the icon. See [voice chat](voice.md) to use the same controls on your own site. The game socket only delivers control messages. When a seat with voice access disconnects, is replaced, is removed or changes mute policy, the server retires that voice channel. This prevents a still-valid grant from returning to the active channel. Other players keep their microphone settings across a peer change. A player who loses their own game connection or is muted must tap the mic to speak again. Disabling voice, leaving or ending a room stops capture.
 
 ## Room limits and waiting
 

@@ -16,6 +16,11 @@ test('room VM config matches the Oblien SDK, is retryable and contains no creden
   assert.equal(request.idempotency_key, input.requestId);
   assert.deepEqual(request.private_networks, [{ name: input.network, hostname: input.hostname, groups: ['rooms'] }]);
   assert.deepEqual(roomVM(input).config.env.map(e => e.key), ['HOST', 'PORT', 'ONVO_GAMES', 'ONVO_ORIGINS', 'ONVO_API_KEY_FILE']);
+  const voice = roomVM({ ...input, voice: true });
+  assert.deepEqual(voice.config.env.at(-1), {
+    key: 'ONVO_LIVEKIT_FILE', value: '/run/oblien-secrets/ONVO_LIVEKIT',
+  });
+  assert.equal(voice.config.network_config.allow_internet, false);
   assert.throws(() => roomVM({ ...input, games: ['invalid,game'] }));
   assert.throws(() => roomVM({ ...input, origins: ['https://*.example'] }));
   assert.throws(() => roomVM({ ...input, requestId: '' }));

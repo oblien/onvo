@@ -1,3 +1,22 @@
+/** LiveKit runs on the media server. These credentials stay in the trusted room process. */
+export interface LiveKitOptions {
+  /** Browser-visible WSS address. WS is accepted for loopback only. */
+  url: string;
+  apiKey: string;
+  secret: string;
+  /** Optional private address used to retire old channels on mute, kick and leave. */
+  serviceUrl?: string;
+}
+
+export interface RoomVoice {
+  readonly canModerate: boolean;
+  issue(room: string, seat: string, revision: number, publish: boolean): Promise<import('onvo').VoiceAccess>;
+  retire(name: string, shutdown?: boolean): void;
+}
+
+/** Loads the optional livekit-server-sdk only when requested. */
+export declare function liveKit(options: LiveKitOptions): Promise<RoomVoice>;
+
 /** One isolated room service per website. Never put apiKey into browser code. */
 export interface RoomServerOptions {
   games: readonly string[];
@@ -5,6 +24,8 @@ export interface RoomServerOptions {
   origins: readonly string[];
   /** Optional server-to-server grant endpoint. Omit for local issuance only. */
   apiKey?: string;
+  /** Enable voice for this site's rooms with await liveKit(...). */
+  voice?: RoomVoice;
   limits?: { rooms?: number; sockets?: number; grants?: number };
 }
 

@@ -5,7 +5,7 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "description": "ONVO hosted games, discovery and white-label multiplayer for browsers and Node.js",
+  "description": "Add online multiplayer to your game with real-time rooms, voice and text chat, and shared game state. Deploy on Oblien or self-host.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/oblien/onvo.git"
@@ -19,9 +19,18 @@
     "dist/{index,http,embed,oblien,room-scaling,game,upload,platform,react,storage,motion,countries,limits}.{js,d.ts}",
     "dist/browser.js",
     "server/cli.mjs",
+    "server/check.mjs",
     "dist/server.js",
+    "dist/server-*.js",
     "dist/server.d.ts",
     "dist/server-licenses.txt",
+    "dist/voice.js",
+    "dist/voice.d.ts",
+    "dist/livekit.js",
+    "dist/livekit-license.txt",
+    "llms.txt",
+    "skills/onvo-multiplayer/SKILL.md",
+    "skills/onvo-multiplayer/agents/openai.yaml",
     "docs/*.md",
     "examples/{Dockerfile,site.mjs,site.html}",
     "dist/player.js",
@@ -46,6 +55,10 @@
     "./server": {
       "types": "./dist/server.d.ts",
       "node": "./dist/server.js"
+    },
+    "./voice": {
+      "types": "./dist/voice.d.ts",
+      "import": "./dist/voice.js"
     },
     "./countries": {
       "types": "./dist/countries.d.ts",
@@ -91,10 +104,14 @@
     "demo": "npm run build && node examples/site.mjs"
   },
   "peerDependencies": {
+    "livekit-server-sdk": "^2.21.0",
     "oblien": ">=7.0.1 <8",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "livekit-server-sdk": {
+      "optional": true
+    },
     "oblien": {
       "optional": true
     },

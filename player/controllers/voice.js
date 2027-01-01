@@ -151,7 +151,7 @@ export function createVoice({ getRoom, loadVoice, ui, signal }) {
     ui.level(0);
   }
   function syncMeter() {
-    if (!liveTrack() || document.hidden) return stopMeter();
+    if (!ui.level || !liveTrack() || document.hidden) return stopMeter();
     if (meter?.track === link.outgoing) return;
     stopMeter();
     try {

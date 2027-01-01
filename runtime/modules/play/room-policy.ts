@@ -20,6 +20,7 @@ export type Benefits = {
 function plan(values: Omit<Benefits, 'voiceIncluded'>): Benefits {
   return { ...values, voiceIncluded: values.audioBitrate > 0 };
 }
+export const voiceBitrate = 64_000;
 export const benefits: Record<Tier, Benefits> = {
   free: plan({
     hostedRooms: 2,
@@ -34,7 +35,7 @@ export const benefits: Record<Tier, Benefits> = {
     playSessions: 12,
     lifetimeSeconds: null,
     prioritySeconds: 30,
-    audioBitrate: 64_000,
+    audioBitrate: voiceBitrate,
     rates: { playerHz: 30, roomHz: 240, playerEvents: 40, roomEvents: 320 },
   }),
 };

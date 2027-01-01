@@ -5,7 +5,7 @@ import { WebSocket } from 'ws';
 import { MotionPacket, MotionReader, type Sample } from '../../../src/motion.js';
 import { countryCode, countryList } from '../../../src/countries.js';
 import { isRefused } from '../moderation/filter.js';
-import { admissionPolicy, benefits, ingressPolicy, motionPolicy } from './room-policy.js';
+import { admissionPolicy, benefits, ingressPolicy, motionPolicy, voiceBitrate } from './room-policy.js';
 import { LatencyWindow } from './latency.js';
 import { fingerprint } from './receipts.js';
 import { roomProfiles, RoomBudget } from './rates.js';
@@ -1496,6 +1496,12 @@ export class Rooms {
     }
     const tier = grant.plusRoom ? 'plus' : 'free';
     const policy = roomPolicy(tier);
+    // A site operator brings its own media server. This field is set only by
+    // localGrant for the SDK, never by a browser or a hosted ONVO grant.
+    if (grant.siteMember && this.voiceService) {
+      policy.voiceIncluded = true;
+      policy.audioBitrate = voiceBitrate;
+    }
     grant = present(grant, options);
     const observation = grant.observation && this.observations.start(grant.observation);
     // Keep the release reference at room scope only, never on a transferable seat grant.

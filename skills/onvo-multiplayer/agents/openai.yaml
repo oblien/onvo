@@ -1,0 +1,4 @@
+interface:
+  display_name: "ONVO Multiplayer"
+  short_description: "Add multiplayer rooms, voice and chat to games"
+  default_prompt: "Use $onvo-multiplayer to connect my game to ONVO rooms with my existing user accounts and test with two players."

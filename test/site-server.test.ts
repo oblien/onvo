@@ -1,9 +1,11 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as pause } from 'node:timers/promises';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { WebSocket } from 'ws';
 import { createClient } from 'onvo';
-import { createMultiplayer, createRoomServer, type RoomServerOptions } from 'onvo/server';
+import { createMultiplayer, createRoomServer, liveKit, type RoomServerOptions } from 'onvo/server';
 
 const gameId = 'rally';
 const origin = 'https://rally.example';
@@ -93,6 +95,62 @@ test('origins, bearer grants and independent services cannot substitute for one 
   await new Promise<void>((ok, fail) => { ws.once('error', () => ok()); ws.once('open', () => fail(Error('origin accepted'))); });
   for (const path of ['/site/grants', '/play/rally/guest', '/play/rally/rooms/abc/control', '/play/rally/rooms/abc/roster'])
     assert.equal((await fetch(endpoint + path, { method: 'POST', headers })).status, 404);
+});
+
+test('a site without media still has chat but cannot issue voice grants', async t => {
+  const { app, client } = await start(t);
+  const host = await client(app.issueGrant(alice).token).rooms.create({ voice: true });
+  assert.equal(host.getSnapshot().voiceAvailable, false);
+  assert.equal(host.getSnapshot().chat, true);
+  await assert.rejects(host.voiceAccess(), { code: 'voice_disabled' });
+  await host.end();
+});
+
+test('site voice uses microphone grants, rotates on mute and respects host voice controls', async t => {
+  let retired = 0;
+  const media = createServer((req, res) => {
+    if (req.url?.endsWith('/DeleteRoom')) retired++;
+    req.resume();
+    res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
+  });
+  media.listen(0, '127.0.0.1');
+  await once(media, 'listening');
+  t.after(() => { media.close(); media.closeAllConnections(); });
+  const address = media.address();
+  assert.ok(address && typeof address !== 'string');
+  const input = {
+    url: 'wss://voice.example.com', serviceUrl: 'http://127.0.0.1:' + address.port,
+    apiKey: 'example', secret: 's'.repeat(48),
+  };
+  await assert.rejects(liveKit({ ...input, url: 'ws://voice.example.com' }));
+  await assert.rejects(liveKit({ ...input, serviceUrl: 'http://voice.example.com' }));
+  const voice = await liveKit(input);
+  assert.ok(!JSON.stringify(voice).includes(input.secret));
+  const { app, client } = await start(t, { voice });
+  const host = await client(app.issueGrant(alice).token).rooms.create({ voice: true });
+  const peer = await client(app.issueGrant(bob).token).rooms.join(host.id);
+  const { selfId, policy } = peer.getSnapshot();
+  assert.equal(policy?.tier, 'free');
+  assert.ok(policy?.expiresAt);
+  assert.equal(policy.voiceIncluded, true);
+  const access = await peer.voiceAccess();
+  assert.equal(access.publish, true);
+  assert.equal(access.url, input.url);
+  const claims = JSON.parse(Buffer.from(access.token.split('.')[1]!, 'base64url').toString());
+  assert.equal(claims.sub, selfId);
+  assert.deepEqual(claims.video.canPublishSources, ['microphone']);
+  assert.equal(claims.video.canPublishData, false);
+  assert.ok(!JSON.stringify(claims).includes(bob.userId));
+  await host.mute(selfId, true, 'voice');
+  await wait(() => !peer.getSnapshot().audience.canSpeak && retired > 0);
+  const muted = await peer.voiceAccess();
+  assert.notEqual(muted.revision, access.revision);
+  assert.equal(muted.publish, false);
+  await host.setVoiceEnabled(false);
+  await wait(() => !peer.getSnapshot().voice && retired > 1);
+  await assert.rejects(peer.voiceAccess(), { code: 'voice_disabled' });
+  await peer.chat('Still here');
+  await host.end();
 });
 
 test('server keys are optional, cannot be used from a browser and never work as play grants', async t => {
