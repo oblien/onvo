@@ -14,17 +14,17 @@ Start with one room VM in a dedicated namespace. The site, its identity provider
 
 ## Prepare the worker
 
-Run `npm pack`, then build a private image from the SDK and the [example Dockerfile](../examples/Dockerfile). Register the prepared image with Oblien and use its exact image reference. The container runs Node 24, with the package installed at `/app/node_modules/onvo`. It waits for the VM secret for up to five minutes before opening a listener. Re-inject the secret on a cold boot.
+Run `npm pack`, then build a private image from the SDK and the [example Dockerfile](../examples/Dockerfile). Register the prepared image with Oblien and use its exact image reference. The container runs Node 24, with the package installed at `/app/node_modules/onvo-multiplayer`. It waits for the VM secret for up to five minutes before opening a listener. Re-inject the secret on a cold boot.
 
 Create a private network in your namespace. Allow inbound TCP 4179 to group `rooms` only from the site backend and trusted HTTPS gateway. Give the public gateway a TLS domain. Forward only `/v3/play/` including WebSocket upgrades for `/v3/play/socket`. Preserve the Origin header. Keep `/v3/site/` on the private side behind TLS and the service key. Use a private TLS proxy or service mesh for the backend URL. Never route a management request through a player's browser.
 
 ## Provision
 
-Install the official SDK with `npm install oblien@^7.0.1` in your deployment project. Only `onvo/oblien` needs this optional peer. The following code prepares a request locally. It makes no allocation until you call `vms.create`.
+Install the official SDK with `npm install oblien@^7.0.1` in your deployment project. Only `onvo-multiplayer/oblien` needs this optional peer. The following code prepares a request locally. It makes no allocation until you call `vms.create`.
 
 ```js
 import { Oblien } from 'oblien'
-import { roomVM } from 'onvo/oblien'
+import { roomVM } from 'onvo-multiplayer/oblien'
 
 const infra = new Oblien({ token: process.env.OBLIEN_TOKEN })
 const voice = Boolean(process.env.ONVO_LIVEKIT)
@@ -71,7 +71,7 @@ Use `createMultiplayer().stats()` on your backend for rooms, tickets, grants, so
 `planRoomCapacity` uses the same `oblien/autoscaling` planner and thresholds as ONVO. Calling it costs no API request and changes no VMs. Use it for a fleet with a shared directory or for operator recommendations. Give one controller responsibility for each fleet. Keep the previous sample time and the returned timers between calls.
 
 ```js
-import { planRoomCapacity } from 'onvo/oblien'
+import { planRoomCapacity } from 'onvo-multiplayer/oblien'
 
 // Sample every 5 seconds. Use a monotonic clock for all times in this example.
 let timers = {}

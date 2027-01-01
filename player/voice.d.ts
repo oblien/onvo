@@ -1,4 +1,4 @@
-import type { Room } from 'onvo';
+import type { Room } from 'onvo-multiplayer';
 
 export type VoiceSnapshot = Readonly<{
   supported: boolean;

@@ -10,7 +10,7 @@ For coding agents, run `npx onvo guide` after installing the SDK. Test two playe
 
 For a game already on ONVO, see [playing on your own domain](custom-domains.md).
 
-One JavaScript package for ONVO games. Use `createPlatform` for registration, releases, images, discovery, libraries and room management. Use `createClient` for direct multiplayer sessions or `onvo/react` to subscribe to room state. ONVO injects its player into hosted games. Only gameplay code runs in the isolated frame.
+One JavaScript package for ONVO games. Use `createPlatform` for registration, releases, images, discovery, libraries and room management. Use `createClient` for direct multiplayer sessions or `onvo-multiplayer/react` to subscribe to room state. ONVO injects its player into hosted games. Only gameplay code runs in the isolated frame.
 
 Read the [SDK guide](https://onvo.me/docs/sdk), [hosted game interface](https://onvo.me/docs/gameplay) and [MCP guide](https://onvo.me/docs/mcp). The [starter archive](https://onvo.me/docs/skills/starter.zip) contains the SDK and a working TypeScript game. In a local checkout use the same paths on your web server.
 
@@ -18,10 +18,10 @@ The ONVO parent handles sign-in, room tickets, sockets and microphone permission
 
 ## Install
 
-After the first registry release, use `npm i onvo`. For the current local SDK, run `npm pack` in the SDK repository and install the generated tarball with `npm install /path/to/onvo-0.0.1.tgz`. Use Node 22.4+ or 24 for the examples.
+Run `npm install onvo-multiplayer` to install the SDK. To build it from source, run `npm pack` in the SDK repository and install the generated tarball with `npm install /path/to/onvo-multiplayer-0.0.1.tgz`. Use Node 22.4+ or 24 for the examples.
 
 ```js
-import { createPlatform } from 'onvo'
+import { createPlatform } from 'onvo-multiplayer'
 import { readFile } from 'node:fs/promises'
 
 const api = createPlatform({
@@ -39,7 +39,7 @@ console.log('Preview', '/games/' + game + '/preview/' + build.version)
 
 Offer a concrete multiplayer mechanic before staging unless the mode is already chosen. Test shared play from two independent sessions. Keep explicitly solo games solo. ONVO handles room controls. Your game synchronizes the actual gameplay.
 
-Every signed-in creator can stage **512 MiB across 2,048 extracted files**. For a ZIP, run `const files = await readGameZip(new Blob([await readFile('export.zip')]))` using `onvo/upload`. Test with `previewFiles(manifest, files)` from `onvo/preview`. Open the returned loopback URL and call `close()` on that handle when finished. Use `api.stageFiles(game, files)` or delegated `stageWithAgent(game, files, { token })` in a trusted process. The SDK encrypts locally and sends chunks directly to Oblien. ONVO receives the reservation and receipt.
+Every signed-in creator can stage **512 MiB across 2,048 extracted files**. For a ZIP, run `const files = await readGameZip(new Blob([await readFile('export.zip')]))` using `onvo-multiplayer/upload`. Test with `previewFiles(manifest, files)` from `onvo-multiplayer/preview`. Open the returned loopback URL and call `close()` on that handle when finished. Use `api.stageFiles(game, files)` or delegated `stageWithAgent(game, files, { token })` in a trusted process. The SDK encrypts locally and sends chunks directly to Oblien. ONVO receives the reservation and receipt.
 
 - **Private preview** opens the selected version in solo mode for the owner.
 - **Play by link** uses `api.goLive(game, build.version)` when sharing is authorized. Return `https://onvo.me/games/share/<returned id>`. No Store review is needed. A signed-in player can create an online room. Guests can join when allowed. In a solo game each visitor plays separately.
@@ -55,10 +55,10 @@ For a coordinated update, inspect `await api.impact(game)` first. The room count
 
 ## Write a hosted game
 
-Export a named `mount` function. Use the type-only import from `onvo/game` for editor completion. Bundle your entry with `esbuild main.ts --bundle --format=iife --global-name=OnvoGame --outfile=dist/game.js`. For offline previews in a Node build script, import `preview` from `onvo/preview` and pass game metadata, the bundle string and a cover data URL. Write the returned HTML to disk.
+Export a named `mount` function. Use the type-only import from `onvo-multiplayer/game` for editor completion. Bundle your entry with `esbuild main.ts --bundle --format=iife --global-name=OnvoGame --outfile=dist/game.js`. For offline previews in a Node build script, import `preview` from `onvo-multiplayer/preview` and pass game metadata, the bundle string and a cover data URL. Write the returned HTML to disk.
 
 ```ts
-import type { MountGame } from 'onvo/game'
+import type { MountGame } from 'onvo-multiplayer/game'
 
 export const mount: MountGame<{ taps: number }, 'tap'> = (root, game) => {
   const button = root.appendChild(document.createElement('button'))
@@ -153,7 +153,7 @@ The player looks and behaves like the one in the iPhone app. Two capsules float 
 
 Room, Chat and Settings share a fixed header. From 700 CSS pixels the panel stands beside the game. On a phone it is a sheet with three heights. Its header moves it, a pull to the bottom closes it, and writing raises it. The open panel is glass with the game behind it. The game has lost its focus by then, and nothing blurs or samples its frames while somebody plays. The second game image, or the cover, is drawn once at 8 × 6 pixels to tint the header. Short screens use a compact header across all tabs. Reduced transparency and higher contrast preferences turn the glass and the tint off, and reduced motion stops every movement.
 
-The loading screen is in `player/launch`. `scenes.js` holds the ten screens, each with a style of its own in `styles`. `launchScreen()` puts only the chosen one into the first HTML response, so it is there before the SDK. `stage.js` drives it afterwards: `--load` goes from 0 to 1, and only opacity, translate, scale and clip-path follow. Pictures beside the cover are requested after 350 ms, with low priority, and never with data saver or below 4G. `open()` lets the running game grow out of the opening and then empties the screen. A creator's own page comes from the CDN like a game and runs in a sandboxed frame (`page.js`). `launchPreview()` from `onvo/launch` shows the same screens in the publish step. The native apps draw their own and use none of this. `test/launch.mjs` checks all of it.
+The loading screen is in `player/launch`. `scenes.js` holds the ten screens, each with a style of its own in `styles`. `launchScreen()` puts only the chosen one into the first HTML response, so it is there before the SDK. `stage.js` drives it afterwards: `--load` goes from 0 to 1, and only opacity, translate, scale and clip-path follow. Pictures beside the cover are requested after 350 ms, with low priority, and never with data saver or below 4G. `open()` lets the running game grow out of the opening and then empties the screen. A creator's own page comes from the CDN like a game and runs in a sandboxed frame (`page.js`). `launchPreview()` from `onvo-multiplayer/launch` shows the same screens in the publish step. The native apps draw their own and use none of this. `test/launch.mjs` checks all of it.
 
 The entry panel shows public activity, each room's admission rules and the invite summary. The private roster and approval queue stay in the trusted player. Incoming chat can float over the game without taking focus or intercepting taps. **Settings → Chat over the game** controls previews on this device. The unread indicator and conversation still work with previews off.
 
@@ -185,7 +185,7 @@ const effects = {
 Use a dedicated browser document with a viewport meta tag. A trusted host can mount the same player using the ESM entry point. The game string executes only in the isolated frame. Use a same-origin proxy for the API, WebSocket and voice signaling, and provide `/logo.svg` or a custom logo. Install `livekit-client` for the optional loader below. The default loader imports `/onvo-voice.js` from the host when room voice is enabled.
 
 ```js
-import { createPlayer } from 'onvo/player'
+import { createPlayer } from 'onvo-multiplayer/player'
 
 const player = createPlayer({
   game: release, // Published manifest from api.get(gameId)
@@ -198,14 +198,14 @@ const player = createPlayer({
 player.destroy()
 ```
 
-On ONVO, sign in to host a room. Guests can browse and join existing rooms when guest play is enabled. The standalone lab also allows guest hosts for local testing. Omit `getToken` for guests. For signed-in players supply an async function returning a game-scoped play grant. Never put account keys or bearer tokens in a game bundle. `createPlayer` owns one frame per document and survives resizes and menu changes. Call `destroy()` to release the microphone, socket, frame and listeners. Use `onvo/preview` in Node for the offline HTML export.
+On ONVO, sign in to host a room. Guests can browse and join existing rooms when guest play is enabled. The standalone lab also allows guest hosts for local testing. Omit `getToken` for guests. For signed-in players supply an async function returning a game-scoped play grant. Never put account keys or bearer tokens in a game bundle. `createPlayer` owns one frame per document and survives resizes and menu changes. Call `destroy()` to release the microphone, socket, frame and listeners. Use `onvo-multiplayer/preview` in Node for the offline HTML export.
 
 ## Direct multiplayer clients
 
 In Node, the installed client can host a game as an ordinary player. In a browser, use the same import from a bundler or import `createClient` directly from `/onvo.js` on the lab origin. The local server allows same-origin browser clients and non-browser callers without an Origin header. For a separate frontend dev server, serve the demo on the lab origin or configure a same-origin HTTP and WebSocket reverse proxy with an explicitly trusted development origin.
 
 ```js
-import { createClient } from 'onvo'
+import { createClient } from 'onvo-multiplayer'
 
 const config = { endpoint: 'http://127.0.0.1:4179/v3', gameId: 'example-island' }
 const a = createClient(config)
@@ -241,15 +241,15 @@ await host.chat('Meet by the pump', {channel: 'group'})
 await host.send('mark', [84, 144], {to: '@group'})
 ```
 
-In a hosted game use `game.signal(data, '@group')`, `game.emit(data, '@group')`, `game.roomData(name)`, and `game.openChat?.()` on a user gesture. For secret game logic, the `RoomRules` type exported by `onvo/game` describes an optional operator-installed module. See [Groups and trusted rules](https://onvo.me/docs/references/channels.mdx).
+In a hosted game use `game.signal(data, '@group')`, `game.emit(data, '@group')`, `game.roomData(name)`, and `game.openChat?.()` on a user gesture. For secret game logic, the `RoomRules` type exported by `onvo-multiplayer/game` describes an optional operator-installed module. See [Groups and trusted rules](https://onvo.me/docs/references/channels.mdx).
 
 ### React
 
 Create or join the room from an explicit user action. The component subscribes to an existing connection. Keep that connection in the session owner and explicitly leave when the user exits the match.
 
 ```tsx
-import type { Room } from 'onvo'
-import { useRoom } from 'onvo/react'
+import type { Room } from 'onvo-multiplayer'
+import { useRoom } from 'onvo-multiplayer/react'
 
 export function Roster({ room }: { room: Room | null }) {
   const view = useRoom(room)
@@ -271,7 +271,7 @@ The room roster exposes an optional `member.gender` of `'male'` or `'female'` fo
 ### Countries
 
 ```ts
-import { countryFlag, countryName } from 'onvo/countries';
+import { countryFlag, countryName } from 'onvo-multiplayer/countries';
 
 const room = await client.rooms.create({ allowedCountries: ['FI', 'DE'] });
 const snapshot = room.getSnapshot();

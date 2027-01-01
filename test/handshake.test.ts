@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { createClient } from 'onvo';
+import { createClient } from 'onvo-multiplayer';
 
 function fixture(t: TestContext, sequence: ('upgrade' | 'auth' | 'ok')[], html = false) {
   const prior = { fetch, WebSocket };

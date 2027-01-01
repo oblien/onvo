@@ -7,7 +7,7 @@ The same ONVO room server that runs on [Oblien](oblien.md) runs in your Node.js 
 Install the SDK from the [quickstart](quickstart.md). In your trusted server process, start one room server and keep it alive across requests.
 
 ```js
-import { createRoomServer } from 'onvo/server'
+import { createRoomServer } from 'onvo-multiplayer/server'
 
 const rooms = createRoomServer({
   games: ['rally'],
@@ -41,7 +41,7 @@ The listener defaults to `127.0.0.1:4179`. Configure `HOST` and `PORT` to change
 
 ## Docker
 
-From the SDK checkout, run `npm ci` and `npm pack`. Keep a single `onvo-*.tgz` in the build directory alongside the [Dockerfile](../examples/Dockerfile). Build the image, then start the service with a read-only secret file.
+From the SDK checkout, run `npm ci` and `npm pack`. Keep a single `onvo-multiplayer-*.tgz` in the build directory alongside the [Dockerfile](../examples/Dockerfile). Build the image, then start the service with a read-only secret file.
 
 ```sh
 docker build -t rally-rooms -f examples/Dockerfile .

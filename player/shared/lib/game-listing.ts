@@ -1,4 +1,4 @@
-import type { GameLanguages } from 'onvo';
+import type { GameLanguages } from 'onvo-multiplayer';
 import { written, type Locale } from './i18n/config';
 
 // Keep the raw manifest in the query cache. A language switch must be reversible

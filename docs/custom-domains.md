@@ -18,7 +18,7 @@ The following example assumes the owner has signed in to a trusted creator tool.
 
 ```js
 import { writeFile } from 'node:fs/promises'
-import { createPlatform, gameSiteDocument } from 'onvo'
+import { createPlatform, gameSiteDocument } from 'onvo-multiplayer'
 
 const platform = createPlatform({ getAccessToken: () => ownerAccessToken })
 const project = 'my-game'

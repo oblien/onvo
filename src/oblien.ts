@@ -1,6 +1,6 @@
 export { planRoomCapacity, type RoomScalingPolicy, type CapacitySample, type ScalingDecision, type ScalingTimers } from './room-scaling.js';
 
-/** A prepared image must contain the installed ONVO SDK at /app/node_modules/onvo. */
+/** A prepared image must contain the installed ONVO SDK at /app/node_modules/onvo-multiplayer. */
 export type RoomVMConfig = {
   namespace: string;
   network: string;
@@ -43,7 +43,7 @@ export function roomVM(input: RoomVMConfig) {
       static_network: true,
       ssh_access: false,
       network_config: { public_ingress: false, allow_internet: false },
-      cmd: ['node', '/app/node_modules/onvo/server/cli.mjs'],
+      cmd: ['node', '/app/node_modules/onvo-multiplayer/server/cli.mjs'],
       env: [
         { key: 'HOST', value: '0.0.0.0' },
         { key: 'PORT', value: '4179' },

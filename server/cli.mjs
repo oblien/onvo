@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createRoomServer, liveKit } from 'onvo/server';
+import { createRoomServer, liveKit } from 'onvo-multiplayer/server';
 
 const configured = process.env.ONVO_API_KEY_FILE || process.env.ONVO_API_KEY;
 const [command = configured ? 'serve' : 'help', ...args] = process.argv.slice(2);

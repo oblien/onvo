@@ -11,16 +11,16 @@ Both paths support [voice chat through LiveKit](voice.md). Rooms, text chat and 
 
 ## Try it with two players
 
-From the SDK checkout, use Node.js 24 and npm.
+In your game project, use Node.js 24 and npm.
 
 ```sh
-npm ci
-npm run demo
+npm install onvo-multiplayer
+npx onvo demo
 ```
 
 Open the printed URL in two tabs. Start a room in the first. Refresh and join in the second. Send a message, then click **Add point** as the host. Both players see the score change. The demo creates two local identities and needs no credentials.
 
-To use this checkout in another project, run `npm pack` here. In your game project run `npm install /path/to/onvo-0.0.1.tgz`. For a different version use the filename printed by `npm pack`.
+From the SDK checkout, run `npm ci` and `npm run demo`. To use a local build in another project, run `npm pack` here. In your game project run `npm install /path/to/onvo-multiplayer-0.0.1.tgz`. For a different version use the filename printed by `npm pack`.
 
 Run `npx onvo` to see the available commands.
 
@@ -43,17 +43,17 @@ Agents can also start from [llms.txt](../llms.txt). The check uses a temporary s
 
 | Module | What it does |
 | --- | --- |
-| `onvo` | Find, create and join rooms. Send events and chat. Subscribe to game state. |
-| `onvo/voice` | Listen, control the mic, select an input and mute a player locally. |
-| `onvo/server` | Grant access to your players, revoke a session or run a room server. |
-| `onvo/oblien` | Prepare a private VM and plan capacity with the Oblien SDK. |
+| `onvo-multiplayer` | Find, create and join rooms. Send events and chat. Subscribe to game state. |
+| `onvo-multiplayer/voice` | Listen, control the mic, select an input and mute a player locally. |
+| `onvo-multiplayer/server` | Grant access to your players, revoke a session or run a room server. |
+| `onvo-multiplayer/oblien` | Prepare a private VM and plan capacity with the Oblien SDK. |
 
 ## Connect your own backend
 
 Deploy the [room service on Oblien](oblien.md) or [start it in your own process](self-hosted.md). For a separate service generate one random secret once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Save it in your backend and room service secret stores as `ONVO_API_KEY`. Never send it to a browser. Use distinct keys and isolated instances for different websites and environments.
 
 ```js
-import { createMultiplayer } from 'onvo/server'
+import { createMultiplayer } from 'onvo-multiplayer/server'
 
 const rooms = createMultiplayer({
   endpoint: process.env.ROOMS_INTERNAL_URL, // e.g. https://private-rooms.example.com/v3
@@ -77,7 +77,7 @@ Take the ID and the game entitlement from your authenticated session. Rate-limit
 ## Connect a browser
 
 ```js
-import { createClient } from 'onvo'
+import { createClient } from 'onvo-multiplayer'
 
 const response = await fetch('/api/game/session', { method: 'POST' }) // include your site's CSRF header
 if (!response.ok) throw Error('Could not start a session')

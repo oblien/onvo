@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { VMCreateParams } from 'oblien';
-import { roomVM, planRoomCapacity } from 'onvo/oblien';
+import { roomVM, planRoomCapacity } from 'onvo-multiplayer/oblien';
 
 const input = {
   namespace: 'rally-team', network: 'rally-private', hostname: 'rooms-01', image: 'example/rooms:1',

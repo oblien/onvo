@@ -22,7 +22,7 @@ const config = {
 For a separate room service, store `JSON.stringify(config)` as the `ONVO_LIVEKIT` secret or set `ONVO_LIVEKIT_FILE` to its file path. On Oblien set `voice: true` in `roomVM` and deliver that secret at boot. An embedded server accepts the same configuration directly.
 
 ```js
-import { createRoomServer, liveKit } from 'onvo/server'
+import { createRoomServer, liveKit } from 'onvo-multiplayer/server'
 
 const server = createRoomServer({
   games: ['rally'],
@@ -39,7 +39,7 @@ Leave the provider unset for text-only rooms. On a configured server the host ca
 Use a secure browser context. Call this after a player joins a room. The SDK connects listeners automatically when voice is enabled. Capture starts only when the player asks to turn on the mic.
 
 ```js
-import { connectVoice } from 'onvo/voice'
+import { connectVoice } from 'onvo-multiplayer/voice'
 
 function attachAudio(room, button, status) {
   const voice = connectVoice(room, {

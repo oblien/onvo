@@ -18,8 +18,8 @@
 
 ## API
 
-- `onvo` — createClient, room discovery, events, state, chat and host controls.
-- `onvo/voice` — connectVoice for a joined room.
-- `onvo/server` — createMultiplayer, createRoomServer and liveKit. Use on the backend only.
-- `onvo/oblien` — roomVM and planRoomCapacity. Both return local decisions. Provisioning is a separate operation.
+- `onvo-multiplayer` — createClient, room discovery, events, state, chat and host controls.
+- `onvo-multiplayer/voice` — connectVoice for a joined room.
+- `onvo-multiplayer/server` — createMultiplayer, createRoomServer and liveKit. Use on the backend only.
+- `onvo-multiplayer/oblien` — roomVM and planRoomCapacity. Both return local decisions. Provisioning is a separate operation.
 - [Hosted game interface](https://onvo.me/docs/gameplay) — use the injected game bridge inside ONVO.

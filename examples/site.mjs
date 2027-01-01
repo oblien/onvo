@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
-import { createMultiplayer, createRoomServer, liveKit } from 'onvo/server';
+import { createMultiplayer, createRoomServer, liveKit } from 'onvo-multiplayer/server';
 
 const gameId = 'lobby';
 const apiKey = randomBytes(32).toString('base64url');
@@ -23,7 +23,7 @@ const { port } = await rooms.listen();
 const endpoint = 'http://127.0.0.1:' + port + '/v3';
 const control = createMultiplayer({ endpoint, apiKey });
 const html = await readFile(new URL('./site.html', import.meta.url));
-const sdk = import.meta.resolve('onvo');
+const sdk = import.meta.resolve('onvo-multiplayer');
 const scripts = new Map([['/sdk.js', await readFile(new URL('browser.js', sdk))]]);
 if (voice) {
   for (const name of ['voice.js', 'livekit.js']) scripts.set('/' + name, await readFile(new URL(name, sdk)));

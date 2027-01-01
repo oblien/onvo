@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { createMultiplayer } from 'onvo/server';
+import { createMultiplayer } from 'onvo-multiplayer/server';
 
 const cli = fileURLToPath(new URL('../server/cli.mjs', import.meta.url));
 const run = (args: string[], env: Record<string, string> = {}) =>

@@ -1,18 +1,18 @@
 ---
 name: onvo-multiplayer
-description: Add or debug real-time ONVO multiplayer for games using a site's own players, including rooms, shared state, text chat, optional LiveKit voice, and deployment on Oblien or a self-hosted server. Use when integrating the onvo npm SDK or testing a game's multiplayer flow.
+description: Add or debug real-time ONVO multiplayer for games using a site's own players, including rooms, shared state, text chat, optional LiveKit voice, and deployment on Oblien or a self-hosted server. Use when integrating the onvo-multiplayer npm SDK or testing a game's multiplayer flow.
 ---
 
 # ONVO multiplayer
 
 ## Choose the integration
 
-- For the site's own players, use `onvo` in the game and `onvo/server` on its backend. Keep the existing login, game loop and UI. Look for an existing room server or gateway before creating another.
+- For the site's own players, use `onvo-multiplayer` in the game and `onvo-multiplayer/server` on its backend. Keep the existing login, game loop and UI. Look for an existing room server or gateway before creating another.
 - A game running inside the ONVO player already receives `game` in `mount(root, game)`. Use that bridge. For an existing ONVO game on a different domain, see `docs/custom-domains.md` in the SDK. Neither flow needs a second room server.
 
 ## Get a working baseline
 
-Read `llms.txt` and `docs/quickstart.md` in the SDK checkout or installed `node_modules/onvo`. Use the project's installed version. From the SDK checkout, run `npm ci` and `npm run build`, then use `node server/cli.mjs` in place of `npx onvo`.
+Read `llms.txt` and `docs/quickstart.md` in the SDK checkout or installed `node_modules/onvo-multiplayer`. Use the project's installed version. From the SDK checkout, run `npm ci` and `npm run build`, then use `node server/cli.mjs` in place of `npx onvo`.
 
 - `npx onvo check --json` exercises two players on loopback and exits. A failure reports the failing step. This only tests the installation.
 - `npx onvo demo` starts the local two-tab example. `npx onvo init multiplayer-demo` copies its source into a new directory. Its generated users are for local testing.

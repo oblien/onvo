@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createClient } from 'onvo';
-import { createRoomServer } from 'onvo/server';
+import { createClient } from 'onvo-multiplayer';
+import { createRoomServer } from 'onvo-multiplayer/server';
 
 // Exercise the installed package on loopback. Never read deployment credentials,
 // call a site's server, or write test data to an existing room.

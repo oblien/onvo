@@ -10,7 +10,7 @@ export interface LiveKitOptions {
 
 export interface RoomVoice {
   readonly canModerate: boolean;
-  issue(room: string, seat: string, revision: number, publish: boolean): Promise<import('onvo').VoiceAccess>;
+  issue(room: string, seat: string, revision: number, publish: boolean): Promise<import('onvo-multiplayer').VoiceAccess>;
   retire(name: string, shutdown?: boolean): void;
 }
 

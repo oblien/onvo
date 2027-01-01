@@ -4,8 +4,8 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { WebSocket } from 'ws';
-import { createClient } from 'onvo';
-import { createMultiplayer, createRoomServer, liveKit, type RoomServerOptions } from 'onvo/server';
+import { createClient } from 'onvo-multiplayer';
+import { createMultiplayer, createRoomServer, liveKit, type RoomServerOptions } from 'onvo-multiplayer/server';
 
 const gameId = 'rally';
 const origin = 'https://rally.example';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlatform, gameSiteDocument, type GameDomain } from 'onvo';
+import { createPlatform, gameSiteDocument, type GameDomain } from 'onvo-multiplayer';
 
 const binding: GameDomain = {
   id: 'a'.repeat(48), domain: 'play.example.com', verified: true, source: 'link',
